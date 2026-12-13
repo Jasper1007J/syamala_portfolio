@@ -1,0 +1,124 @@
+.welcome {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(:target)) .welcome {
+    display: grid;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    place-items: center;
+    text-align: center;
+    overflow: hidden;
+    color: white;
+    background: radial-gradient(circle at center, #2c0e17, #0a090c 65%);
+    animation:
+      lift 740ms 1.55s cubic-bezier(0.72, 0, 0.22, 1) forwards,
+      disappear 1ms 2.3s forwards;
+  }
+  .welcome:before {
+    content: "";
+    position: absolute;
+    width: min(58vw, 53svh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #ea2137, #95091c 70%, #530815);
+    animation: spot 2.12s cubic-bezier(0.65, 0, 0.23, 1) both;
+  }
+  .intro-copy {
+    position: relative;
+    animation: leave 0.42s 1.45s ease-in forwards;
+  }
+  .intro-name {
+    font: 400 min(25vw, 34svh)/0.95 var(--type);
+    letter-spacing: -0.025em;
+    overflow: hidden;
+  }
+  .intro-name span {
+    display: inline-block;
+    animation: rise 0.64s cubic-bezier(0.18, 0.8, 0.18, 1) both;
+  }
+  .intro-kicker,
+  .intro-sub,
+  .intro-skip {
+    font:
+      800 clamp(10px, 1vw, 16px) Manrope,
+      sans-serif;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+  }
+  .intro-kicker,
+  .intro-sub {
+    animation: appear 0.48s 0.12s both;
+    margin: 1.6em auto;
+  }
+  .intro-sub {
+    animation-delay: 0.7s;
+    letter-spacing: 0.65em;
+  }
+  .intro-skip {
+    position: absolute;
+    right: 3vw;
+    bottom: 4svh;
+    padding: 15px;
+    letter-spacing: 0.16em;
+  }
+  .intro-skip:hover {
+    text-decoration: underline;
+  }
+  body:has(.welcome):not(:has(:target)) #top .portrait {
+    animation: portrait-in 0.88s 1.84s cubic-bezier(0.22, 0.8, 0.25, 1) both;
+  }
+  body:has(.welcome):not(:has(:target)) #top h1 {
+    animation: appear 0.65s 1.64s both;
+  }
+  @keyframes lift {
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+    from {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes disappear {
+    to {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+  @keyframes spot {
+    0% {
+      scale: 0;
+    }
+    37%,
+    67% {
+      scale: 1;
+    }
+    100% {
+      scale: 7;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(108%);
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      translate: 0 -2rem;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  @keyframes portrait-in {
+    from {
+      translate: 0 14%;
+      opacity: 0;
+    }
+  }
+}

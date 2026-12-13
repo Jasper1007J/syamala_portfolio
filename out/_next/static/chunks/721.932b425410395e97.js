@@ -1,0 +1,7 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[721],{4721:(e,n,t)=>{t.r(n),t.d(n,{mountDisc:()=>r});var i=t(9625),a=t(5269);function r(e){let n=document.createElement("canvas"),t=n.getContext("webgl2",{alpha:!0,antialias:!0});if(!t)return;let r=new i.JeP({canvas:n,context:t,alpha:!0,antialias:!0});r.setSize(900,900,!1);let o=new a.Z58,v=new a.qUd(-1,1,1,-1,.1,5);v.position.z=2;let l=new a.I9Y(.5,.72),s=new a.tcD(1,160),c=new a.BKk({uniforms:{light:{value:l}},vertexShader:`varying vec2 vUv;
+      void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vUv; uniform vec2 light;
+      void main(){
+        float a=smoothstep(.0,.82,distance(vUv,light));
+        float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);
+        gl_FragColor=vec4(mix(vec3(.95,.11,.19),vec3(.40,.005,.06),a)+.025*(grain-.5),1.);
+      }`});o.add(new a.eaF(s,c)),e.append(n);let d=0;function m(){d=0,r.render(o,v)}function p(e){l.set(.32+.36*e.clientX/innerWidth,.85-.36*e.clientY/innerHeight),d||(d=requestAnimationFrame(m))}return m(),e.parentElement?.addEventListener("pointermove",p),()=>{e.parentElement?.removeEventListener("pointermove",p),cancelAnimationFrame(d),s.dispose(),c.dispose(),r.dispose(),n.remove()}}}}]);

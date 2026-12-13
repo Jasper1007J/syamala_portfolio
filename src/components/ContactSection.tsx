@@ -17,7 +17,7 @@ export default function ContactSection() {
       <address>
         <div className="email">
           <a href={"mailto:" + p.email}>{p.email}</a>
-          <CopyEmail />
+          {/* <CopyEmail /> */}
         </div>
         <a href={"tel:" + p.phone.replace(/[^+0-9]/g, "")}>{p.phone}</a>
       </address>

@@ -139,5 +139,5 @@ export const gallery = {
     [45, 19],
     [51, 24],
   ],
-  interval: 3000,
+  interval: 2000,
 };

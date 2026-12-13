@@ -2,6 +2,34 @@
 import { useEffect, useRef, useState } from "react";
 import { links, instagram, profile as p } from "../data/portfolio";
 export default function Navbar() {
+  const [current, setCurrent] = useState("");
+  useEffect(() => {
+    const sections = links.map((label) =>
+      document.getElementById(label.toLowerCase()),
+    );
+    function track() {
+      const bottom =
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+      const active = sections
+        .filter((s) => s && s.getBoundingClientRect().top < innerHeight * 0.38)
+        .pop();
+      setCurrent(bottom ? "contact" : active?.id || "");
+      document.documentElement.style.setProperty(
+        "--read",
+        String(
+          scrollY /
+            Math.max(1, document.documentElement.scrollHeight - innerHeight),
+        ),
+      );
+    }
+    track();
+    window.addEventListener("scroll", track, { passive: true });
+    window.addEventListener("resize", track);
+    return () => {
+      window.removeEventListener("scroll", track);
+      window.removeEventListener("resize", track);
+    };
+  }, []);
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -15,7 +43,12 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", escape);
   }, [open]);
   const items = links.map((l) => (
-    <a key={l} href={"#" + l.toLowerCase()} onClick={() => setOpen(false)}>
+    <a
+      aria-current={current === l.toLowerCase() ? "location" : undefined}
+      key={l}
+      href={"#" + l.toLowerCase()}
+      onClick={() => setOpen(false)}
+    >
       {l}
     </a>
   ));

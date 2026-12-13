@@ -7,6 +7,34 @@ const { sequence, columns, focus, interval } = gallery;
 const wrap = (step: number) => (step + sequence.length) % sequence.length;
 
 export default function Gallery() {
+  const [grid, setGrid] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const suppress = useRef(false);
+  const gestures = {
+    onTouchStart(e: React.TouchEvent) {
+      suppress.current = false;
+      touch.current =
+        e.touches.length === 1
+          ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          : null;
+    },
+    onTouchEnd(e: React.TouchEvent) {
+      if (!touch.current) return;
+      const dx = e.changedTouches[0].clientX - touch.current.x;
+      const dy = e.changedTouches[0].clientY - touch.current.y;
+      touch.current = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        suppress.current = true;
+        move(dx < 0 ? 1 : -1);
+      }
+    },
+    onClickCapture(e: React.MouseEvent) {
+      if (suppress.current && e.detail) {
+        e.stopPropagation();
+        suppress.current = false;
+      }
+    },
+  };
   const wall = useRef<HTMLDivElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
@@ -63,34 +91,85 @@ export default function Gallery() {
           <small>03 /</small> {gallery.title}
         </h2>
         <div className="gallery-tools">
-          <span aria-live={playing ? "off" : "polite"}>
-            {two(step + 1)} / {sequence.length}
-          </span>
-          <button aria-label="Previous portrait" onClick={() => move(-1)}>
-            ←
-          </button>
           <button
-            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-            onClick={() => setPlaying(!playing)}
+            aria-label={grid ? "Show moving mosaic" : "Show still grid"}
+            onClick={() => {
+              setGrid(!grid);
+              setPlaying(false);
+            }}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="17"
-              height="17"
-              aria-hidden="true"
-              fill="currentColor"
-            >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path
-                d={playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M6 3l14 9-14 9z"}
+                d={
+                  grid
+                    ? "M1 1h5v18H1zM8 1h11v10H8zM8 13h11v6H8z"
+                    : "M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"
+                }
               />
             </svg>
           </button>
-          <button aria-label="Next portrait" onClick={() => move(1)}>
-            →
-          </button>
+          {grid ? (
+            <span>{sequence.length} portraits</span>
+          ) : (
+            <>
+              <span aria-live={playing ? "off" : "polite"}>
+                {two(step + 1)} / {sequence.length}
+              </span>
+              <button aria-label="Previous portrait" onClick={() => move(-1)}>
+                ←
+              </button>
+              <button
+                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+                onClick={() => setPlaying(!playing)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path
+                    d={
+                      playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M6 3l14 9-14 9z"
+                    }
+                  />
+                </svg>
+              </button>
+              <button aria-label="Next portrait" onClick={() => move(1)}>
+                →
+              </button>
+            </>
+          )}
         </div>
       </div>
+      {grid && (
+        <div className="stills">
+          {sequence.map((id, n) => (
+            <button
+              key={id}
+              onClick={() => {
+                setStep(n);
+                setViewing(true);
+                modal.current?.showModal();
+              }}
+            >
+              <Image
+                fill
+                src={photos[id].thumb}
+                alt={photos[id].alt}
+                style={{
+                  objectPosition: focus[id][0] + "% " + focus[id][1] + "%",
+                }}
+              />
+              <span>{two(n + 1)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div
+        {...gestures}
+        hidden={grid}
         className="mosaic"
         ref={wall}
         onFocus={(event) => {
@@ -166,6 +245,7 @@ export default function Gallery() {
       </div>
       <dialog
         ref={modal}
+        {...gestures}
         aria-label="Portrait viewer"
         onClose={() => setViewing(false)}
         onClick={(e) => {
@@ -181,6 +261,7 @@ export default function Gallery() {
         </button>
         {viewing && (
           <Image
+            key={selected}
             width={1440}
             height={1800}
             src={photos[selected].src}

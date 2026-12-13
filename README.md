@@ -28,3 +28,11 @@ Select a smaller tile to feature it. Select the featured portrait to view the fu
 - src/app/gallery.css controls the tile proportions, motion and responsive layout. It is imported by src/app/globals.css.
 
 For the previous Syamala-Next release, the four files above are the only source changes. Back up any local customizations before replacing them. No extra packages are needed.
+
+## Editorial edition
+
+The poster keeps the red portrait and layered type. The ivory, champagne and burgundy palette, locally hosted Cormorant Garamond, progress line, project links, and download seal are styled in src/app/editorial.css. Hero categories open their matching credits, including direct URLs such as /#credit-1. The navigation indicates the section currently in view.
+
+Use the four-square gallery button to switch to a still grid. Swipe horizontally in the mosaic or viewer, or use the arrow keys. The grid returns to a paused mosaic. The email copy action uses the browser clipboard when available and falls back to text selection. Use HTTPS or localhost for clipboard access.
+
+The separate standalone HTML preview embeds photos, fonts, JavaScript and the PDF. It uses the same React components with standard image elements for local viewing. Publish the Next.js output in out/ for hosting.

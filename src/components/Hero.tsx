@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
+import DownloadSeal from "./DownloadSeal";
 import Image from "next/image";
-import { profile as p, photos } from "../data/portfolio";
+import { profile as p, photos, work } from "../data/portfolio";
 export default function Hero() {
   const disc = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -22,6 +23,13 @@ export default function Hero() {
     function scroll() {
       if (!frame) frame = requestAnimationFrame(update);
     }
+    function openCredit() {
+      if (!/^#credit-\d+$/.test(location.hash)) return;
+      const entry = document.getElementById(location.hash.slice(1));
+      if (entry instanceof HTMLDetailsElement) entry.open = true;
+    }
+    openCredit();
+    addEventListener("hashchange", openCredit);
     update();
     if (!media.matches)
       import("./disc")
@@ -33,6 +41,7 @@ export default function Hero() {
     addEventListener("resize", scroll);
     media.addEventListener("change", scroll);
     return () => {
+      removeEventListener("hashchange", openCredit);
       active = false;
       dispose?.();
       cancelAnimationFrame(frame);
@@ -51,11 +60,28 @@ export default function Hero() {
         <a href="#about">Scroll down ↓</a>
       </div>
       <div className="credits">
-        <span>Movies</span>
-        <span>Web series</span>
-        <b aria-hidden="true">III</b>
-        <span>Short films</span>
-        <span>Music videos</span>
+        {[0, 1, 3, 2].map((i) => (
+          <a
+            key={i}
+            href={"#credit-" + i}
+            onClick={() => {
+              const group = document.getElementById(
+                "credit-" + i,
+              ) as HTMLDetailsElement | null;
+              if (group) {
+                group.open = true;
+                group.querySelector("summary")?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            {work[i][0]}
+          </a>
+        ))}
+        <b aria-hidden="true">
+          <svg viewBox="0 0 52 52">
+            <path d="M26 0Q26 26 49 26Q26 26 26 52Q26 26 3 26Q26 26 26 0Z" />
+          </svg>
+        </b>
       </div>
       <h1>{p.first}</h1>
       <span className="year">[2026]</span>
@@ -64,7 +90,7 @@ export default function Hero() {
         width={1066}
         height={1600}
         className="portrait"
-        src="/images/07-Syamala-Red-Profile.svg"
+        src="/images/Syamala-Avatar.svg"
         alt={photos[2].alt}
         priority
       />
@@ -82,14 +108,7 @@ export default function Hero() {
         <a className="pill" href="#projects">
           View projects <span className="arrow" aria-hidden="true" />
         </a>
-        <a
-          className="badge"
-          href={p.pdf}
-          download
-          aria-label="Download portfolio PDF"
-        >
-          PDF ↓
-        </a>
+        <DownloadSeal />
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ export default function ProjectCard({
   i: number;
 }) {
   return (
-    <details key={category} open={i === 0}>
+    <details id={"credit-" + i} key={category} open={i === 0}>
       <summary>
         <small>{two(i + 1)}</small>
         {category}

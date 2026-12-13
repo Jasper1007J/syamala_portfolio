@@ -26,16 +26,16 @@ export default function ExperienceSection() {
             width={1066}
             height={1600}
             loading="lazy"
-            src="/images/side.webp"
+            src="/images/14.webp"
             alt={photos[3].alt}
           />
         </div>
         <article>
           <h3>Dance</h3>
           <p>{p.bio[1]}</p>
-          <a className="pill" href={p.pdf} download>
+          {/* <a className="pill" href={p.pdf} download>
             Portfolio PDF ↓
-          </a>
+          </a> */}
         </article>
       </div>
       <SkillsSection />

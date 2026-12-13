@@ -64,7 +64,7 @@ export default function Hero() {
         width={1066}
         height={1600}
         className="portrait"
-        src="/images/hero.webp"
+        src="/images/07-Syamala-Red-Profile.svg"
         alt={photos[2].alt}
         priority
       />

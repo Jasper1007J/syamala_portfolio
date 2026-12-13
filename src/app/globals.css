@@ -365,19 +365,22 @@ h2 {
   overflow: hidden;
   aspect-ratio: 2/3;
   border-radius: 1.8vw;
+  /* border:0.1vw solid #000000; */
   background: radial-gradient(#5c1521, #111);
   text-align: center;
   color: white;
   padding-top: 14%;
+  box-shadow: 0 0 40px #0005;
 }
 .poster strong {
   font-size: 5.6vw;
 }
 .poster img {
-  width: 115%;
+  width: 110%;
   position: absolute;
+  /* height: 120%; */
   left: -8%;
-  top: 7%;
+  top: 0%;
 }
 h3:before {
   content: "✳︎";

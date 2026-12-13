@@ -20,7 +20,7 @@ export default function ContactSection() {
       <Image
         width={576}
         height={1024}
-        src="/images/close.webp"
+        src="/images/06-Syamala-Red-Smile.svg"
         loading="lazy"
         alt={photos[6].alt}
       />

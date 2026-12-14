@@ -16,6 +16,8 @@
   position: relative;
   isolation: isolate;
   color: #6e1931;
+  --shadow-contact: #52232b36;
+  --shadow-ambient: #6b2a3530;
 }
 
 .layer {
@@ -37,6 +39,9 @@
 
 .portrait img {
   object-fit: contain;
+  filter:
+    drop-shadow(0 2px 2px var(--shadow-contact))
+    drop-shadow(4px 9px 12px var(--shadow-ambient));
 }
 
 .artwork {
@@ -59,7 +64,15 @@
 }
 
 .crop {
-  filter: drop-shadow(0 2px 2px #43232522);
+  /* Cards farther from the page cast softer, longer shadows. */
+  filter:
+    drop-shadow(0 1px 1px var(--shadow-contact))
+    drop-shadow(
+      calc(3px * var(--depth, 1))
+      calc(7px * var(--depth, 1))
+      calc(8px * var(--depth, 1))
+      var(--shadow-ambient)
+    );
 }
 
 .cropBackdrop {
@@ -86,7 +99,11 @@
   padding: 0.24em 0.46em;
   border-radius: 2px;
   background: #ffdbc2;
-  box-shadow: 0 1px 3px #43232514;
+  box-shadow:
+    inset 0 1px 0 #fff2e1,
+    0 1px 2px var(--shadow-contact),
+    calc(2px * var(--depth, 1)) calc(4px * var(--depth, 1))
+      calc(5px * var(--depth, 1)) var(--shadow-ambient);
   color: #6e1931;
   white-space: nowrap;
   font: 650 clamp(8px, 1.9cqw, 13px)/1.05 ui-monospace, monospace;

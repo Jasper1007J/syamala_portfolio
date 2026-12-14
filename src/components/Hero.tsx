@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import DownloadSeal from "./DownloadSeal";
 import Image from "next/image";
 import { profile as p, photos, work } from "../data/portfolio";
@@ -30,6 +30,20 @@ export default function Hero() {
     }
     openCredit();
     addEventListener("hashchange", openCredit);
+    function resetPointer() {
+      hero.style.removeProperty("--hero-x");
+      hero.style.removeProperty("--hero-y");
+    }
+    function followPointer(event: PointerEvent) {
+      if (media.matches || event.pointerType !== "mouse") return;
+      const bounds = hero.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      hero.style.setProperty("--hero-x", (x * 26).toFixed(2) + "px");
+      hero.style.setProperty("--hero-y", (y * 18).toFixed(2) + "px");
+    }
+    hero.addEventListener("pointermove", followPointer, { passive: true });
+    hero.addEventListener("pointerleave", resetPointer);
     update();
     if (!media.matches)
       import("./disc")
@@ -42,6 +56,8 @@ export default function Hero() {
     media.addEventListener("change", scroll);
     return () => {
       removeEventListener("hashchange", openCredit);
+      hero.removeEventListener("pointermove", followPointer);
+      hero.removeEventListener("pointerleave", resetPointer);
       active = false;
       dispose?.();
       cancelAnimationFrame(frame);
@@ -53,6 +69,22 @@ export default function Hero() {
   return (
     <section id="top" aria-label="Portfolio cover">
       <div className="disc" ref={disc} aria-hidden="true" />
+      <div className="hero-atmosphere" aria-hidden="true">
+        {Array.from({ length: 20 }, (_, i) => (
+          <span
+            key={i}
+            style={
+              {
+                "--x": ((i * 37 + 11) % 97) + "%",
+                "--y": ((i * 29 + 19) % 89) + "%",
+                "--size": 2 + (i % 4) + "px",
+                "--period": 6 + (i % 6) + "s",
+                "--delay": -(i * 1.7) + "s",
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
       <div className="chips">
         {p.roles.map((role) => (
           <span key={role}>{role}</span>
@@ -86,14 +118,17 @@ export default function Hero() {
       <h1>{p.first}</h1>
       <span className="year">[2026]</span>
       <div className="strip" />
-      <Image
-        width={1066}
-        height={1600}
-        className="portrait"
-        src="/images/Syamala-Avatar.svg"
-        alt={photos[2].alt}
-        priority
-      />
+      <div className="hero-figure">
+        <Image
+          width={1200}
+          height={1800}
+          className="portrait"
+          src="/images/07-Syamala-Red-Profile.svg"
+          alt={photos[2].alt}
+          priority
+        />
+      </div>
+      <div className="hero-haze" aria-hidden="true" />
       <div className="baseline">
         <div>
           <strong>

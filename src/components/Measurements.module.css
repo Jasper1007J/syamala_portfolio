@@ -1,0 +1,80 @@
+.profile {
+  max-width: 640px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  /* background: #25191c; */
+  color: #fff3e8;
+}
+
+.portrait {
+  position: absolute;
+}
+
+.portrait img {
+  object-fit: contain;
+}
+
+.artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #000000;
+  pointer-events: none;
+}
+
+.artwork path,
+.artwork rect {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.frame {
+  stroke-opacity: 0.7;
+}
+
+.region {
+  stroke-opacity: 0.55;
+}
+
+.inset {
+  overflow: hidden;
+  background: #3c2a2d;
+}
+
+.stage .labels {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.labels div {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  padding: 0.23em 0.47em;
+  background: #ffd6b9;
+  color: #25191c;
+  white-space: nowrap;
+  border-radius: 0.25em;
+  font: 600 clamp(9px, 2.05cqw, 13px)/1.1 ui-monospace, monospace;
+}
+
+.labels dt {
+  font: inherit;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.labels dd {
+  margin: 0;
+  font: inherit;
+}

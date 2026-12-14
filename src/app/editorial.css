@@ -70,7 +70,7 @@ h3:before {
 }
 .paper .star,
 h3:before {
-  background: var(--scarlet);
+  background: var(--red);
 }
 header:not(.paper) a:hover,
 #top a:hover {

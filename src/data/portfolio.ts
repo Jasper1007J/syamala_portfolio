@@ -90,7 +90,7 @@ export const photos = descriptions.map((description, i) => {
 });
 export const intro = { kicker: "Welcome", skip: "Skip intro" };
 export const seo = {
-  title: "Syamala Tunuguntla | Actor, Model & Dancer",
+  title: "Syamala Tunuguntla",
   description:
     "Syamala Tunuguntla’s acting credits, dance and modeling portfolio, photographs and contact information.",
 };

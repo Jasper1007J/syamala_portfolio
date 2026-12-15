@@ -156,7 +156,7 @@ export default function SkillsSection() {
         <dl className={styles.labels}>
           {callouts.map(({ key, label, inset, depth }) => (
             <div className={`${styles.layer} ${styles.htmlLayer}`} key={key} style={{ ...position(...label), ...motion(inset ? depth + 0.08 : depth) }}>
-              <dt>{key}</dt>
+              <dt>{key}:</dt>
               <dd>{profile.measurements[key]}</dd>
             </div>
           ))}

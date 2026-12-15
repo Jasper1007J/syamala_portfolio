@@ -28,7 +28,7 @@ export const detailsPortrait = {
     { key: "Height", label: [45, 291], depth: 0.48, connector: { from: [152, 303], to: [222, 303] } },
     { key: "Waist", label: [486, 245], depth: 1.05, region: [250, 185, 150, 130], inset: [486, 271, 148, 116], connector: { from: [486, 271], to: [407, 257] } },
     { key: "Hips", label: [498, 454], depth: 0.9, region: [233, 260, 200, 120], inset: [498, 480, 147, 110], connector: { from: [498, 480], to: [406, 405] } },
-    { key: "Shoe", label: [45, 527], depth: 1.18, region: [355, 599, 83, 77], inset: [45, 553, 132, 115], connector: { from: [177, 668], to: [355, 669] } },
+    { key: "Shoe", label: [45, 527], depth: 1.18, region: [355, 612, 83, 77], inset: [45, 553, 132, 115], connector: { from: [177, 668], to: [355, 669] } },
     { key: "Weight", label: [479, 622], depth: 0.72 },
   ] satisfies PortraitCallout[],
 };

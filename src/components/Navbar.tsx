@@ -63,7 +63,9 @@ export default function Navbar() {
         <i className="star" aria-hidden="true" />
         {p.last}
       </a>
-      <nav aria-label="Portfolio">{items}</nav>
+      <nav aria-label="Portfolio" className="nav-items" style={{ listStyle: "none" }}>
+        {items}
+      </nav>
       <div className="actions">
         <a href={instagram} aria-label="Instagram">
           <svg viewBox="0 0 24 24">

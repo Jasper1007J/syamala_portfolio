@@ -16,18 +16,17 @@ export default function ExperienceSection() {
         </span>
       </div>
       <div className={`bio ${styles.aboutLayout}`}>
-        <article>
+        <div className='bio-text'>
+          <article>
           <h3>Acting</h3>
-          <p>{p.bio[0]}</p>
+          <p>{p.bio[0]}</p> 
         </article>
-        <SkillsSection />
         <article>
           <h3>Dance</h3>
           <p>{p.bio[1]}</p>
-          <a className="pill" href={p.pdf} download>
-            Portfolio PDF ↓
-          </a>
         </article>
+        </div>
+        <SkillsSection />
       </div>
     </section>
   );

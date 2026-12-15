@@ -194,6 +194,8 @@ svg {
   background: radial-gradient(at top, #ed1a32, #720517);
   transform: translate(-50%, calc(var(--progress) * 25%));
 }
+
+
 canvas {
   width: 100%;
   height: 100%;

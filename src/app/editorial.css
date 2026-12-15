@@ -868,9 +868,12 @@ summary:hover {
 
 #about {
   background: linear-gradient(var(--hero-blush), #f8e2df);
+  padding: 0;
+  margin: 0;
 }
 #projects {
   background: linear-gradient(#f8e2df, #efd0d3);
+  padding:0;
 }
 section#gallery {
   background: linear-gradient(#efd0d3, var(--hero-blush));

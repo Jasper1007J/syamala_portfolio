@@ -23,14 +23,14 @@ export const detailsPortrait = {
   heightDepth: 0.22,
   heightBracket: "M232 81H222V655H232",
   callouts: [
-    { key: "Hair", label: [51, 87], depth: 0.64, region: [300, -20, 42, 62], inset: [51, 113, 132, 103], connector: { from: [180, 54], to: [316, 60] } },
-    { key: "Eyes", label: [492, 75], depth: 0.82, region: [310, 35, 75, 30], inset: [492, 101, 140, 86], connector: { from: [492, 101], to: [365, 92] } },
-    { key: "Height", label: [45, 291], depth: 0.48, connector: { from: [152, 303], to: [222, 303] } },
-    { key: "Waist", label: [486, 245], depth: 1.05, region: [250, 185, 150, 130], inset: [486, 271, 148, 116], connector: { from: [486, 271], to: [407, 257] } },
-    { key: "Hips", label: [498, 454], depth: 0.9, region: [233, 260, 200, 120], inset: [498, 480, 147, 110], connector: { from: [498, 480], to: [406, 405] } },
-    { key: "Shoe", label: [45, 527], depth: 1.18, region: [355, 612, 83, 77], inset: [45, 553, 132, 115], connector: { from: [177, 668], to: [355, 669] } },
-    { key: "Weight", label: [479, 622], depth: 0.72 },
-  ] satisfies PortraitCallout[],
+  { key: "Hair", label: [51, 87], depth: 0.64, region: [300, -20, 42, 62], inset: [51, 113, 132, 103], connector: { from: [183, 113], to: [300, 8] } },
+  { key: "Eyes", label: [492, 75], depth: 0.82, region: [310, 35, 75, 30], inset: [492, 101, 140, 86], connector: { from: [492, 101], to: [385, 50] } },
+  { key: "Height", label: [45, 291], depth: 0.48, connector: { from: [152, 303], to: [222, 303] } },
+  { key: "Waist", label: [486, 245], depth: 1.05, region: [250, 185, 150, 130], inset: [486, 271, 148, 116], connector: { from: [486, 271], to: [400, 244] } },
+  { key: "Hips", label: [498, 454], depth: 0.9, region: [233, 260, 200, 120], inset: [498, 480, 147, 110], connector: { from: [498, 480], to: [433, 380] } },
+  { key: "Shoe", label: [45, 527], depth: 1.18, region: [355, 612, 83, 77], inset: [45, 553, 132, 115], connector: { from: [177, 668], to: [355, 668] } },
+  { key: "Weight", label: [479, 622], depth: 0.72 },
+] satisfies PortraitCallout[],
 };
 
 //   callouts: [

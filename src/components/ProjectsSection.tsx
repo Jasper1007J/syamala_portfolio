@@ -12,7 +12,7 @@ function Page({ number, card = false, caption = false }: { number: number; card?
       <span>{profile.first} {profile.last}</span>
       <h2>{book.title}</h2>
       <Image src={book.cover.src} alt={book.cover.alt} width={510} height={600} />
-      <span>{book.subtitle}</span>
+      <span>{book.subtitle}<small>{profile.years}</small></span>
     </div>
   );
   const page = pages[number - 1];
@@ -125,35 +125,84 @@ export default function ProjectsSection() {
   const section = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const last = Math.ceil(pages.length / 2);
+  const intro = 1.65;
   useEffect(() => {
     const node = section.current;
     if (!node) return;
-    const desktop = window.matchMedia("(width > 700px)");
+    const desktop = window.matchMedia("(min-width: 701px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const about = node.previousElementSibling;
+    const backdrop = about instanceof HTMLElement && about.id === "about" ? about : null;
+    const sheets = Array.from(node.querySelectorAll<HTMLElement>("[data-sheet]"));
     let frame = 0;
-    let previousEntrance = -1;
+    let previous = -1;
+    function ease(value: number) {
+      const t = Math.max(0, Math.min(1, value));
+      return t * t * (3 - 2 * t);
+    }
+
     const update = () => {
       frame = 0;
-      if (!desktop.matches) return;
-      const { top, distance } = scrollRange(node);
-      // Finish the entrance before the sticky page-turn sequence starts.
-      const entrance = Math.min(1, Math.max(0, 1 - top / (window.innerHeight * 0.86)));
-      if (entrance !== previousEntrance) {
-        node.style.setProperty("--entrance", String(entrance));
-        previousEntrance = entrance;
+      if (!desktop.matches) {
+        backdrop?.style.removeProperty("--about-offset");
+        previous = -1;
+        return;
       }
-      const progress = Math.min(1, Math.max(0, -top / distance));
-      setStep(Math.round(progress * last));
+      const { top, distance } = scrollRange(node);
+      const offset = Math.max(0, Math.min(distance, -top));
+      const unit = distance / (intro + last);
+      const time = offset / unit;
+      const still = reduced.matches;
+      // Hold the end of About beneath the magazine until the circle fills the screen.
+      if (backdrop) {
+        backdrop.style.setProperty("--about-offset", still ? "0px" : Math.min(offset, unit * 1.25) + "px");
+      }
+      if (previous === time) return;
+      previous = time;
+      const rise = still ? 1 : ease(time / .72);
+      const circle = still ? 1 : ease((time - .56) / .61);
+      const settle = still ? 1 : ease((time - .99) / .56);
+      const position = Math.max(0, time - intro);
+      const page = Math.round(position);
+      const turn = (index: number) => still ? Number(index < page) : ease((position - index - .16) / .68);
+      const opening = turn(0);
+      const end = pages.length % 2 ? turn(last - 1) : 0;
+      const angle = 1 - settle;
+      const bend = Math.sin(Math.PI * turn(Math.floor(position)));
+      node.dataset.ready = String(settle > .05);
+      node.style.setProperty("--radius", circle * 72 + "vmax");
+      node.style.setProperty("--settled", String(settle));
+      node.style.setProperty("--shift", (end + opening - 1) * 25 + "%");
+      node.style.setProperty("--flight", `translate3d(${(1-rise)*34}vw, ${(1-rise)*108}svh, 0)
+        scale(${1 - angle*.35 - bend*.17}) rotateZ(${angle*24 - 4 + opening*3}deg)
+        rotateX(${angle*23 + 4}deg) rotateY(${-angle*33}deg)`);
+      sheets.forEach((sheet, index) => {
+        const fraction = turn(index);
+        const curl = Math.sin(Math.PI * fraction);
+        sheet.style.transform = `translateZ(${-Math.abs(index-position+.5)*.3}px)
+          rotateY(${-180*fraction}deg) skewY(${-3*curl}deg)`;
+        sheet.style.setProperty("--curl", String(curl));
+        sheet.style.zIndex = String(curl > .001 ? last + 2 : index < page ? index + 1 : last + 1 - index);
+      });
+      setStep(page);
     };
     const schedule = () => {
-      if (desktop.matches && !frame) frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const reset = () => {
+      previous = -1;
+      schedule();
     };
     update();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", reset);
+    reduced.addEventListener("change", reset);
     return () => {
       cancelAnimationFrame(frame);
+      backdrop?.style.removeProperty("--about-offset");
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", reset);
+      reduced.removeEventListener("change", reset);
     };
   }, [last]);
 
@@ -164,12 +213,12 @@ export default function ProjectsSection() {
     if (!node || next < 0 || next > last) return;
     const { top, distance } = scrollRange(node);
     window.scrollTo({
-      top: window.scrollY + top + distance * next / last,
+      top: window.scrollY + top + distance * (intro + next) / (intro + last),
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }
   return (
-    <section ref={section} id="projects" style={{ height: (100 + last * 65) + "svh" }} className={styles.section} aria-label={book.subtitle}
+    <section ref={section} id="projects" style={{ height: (100 + (intro + last) * 86) + "svh" }} className={styles.section} aria-label={book.subtitle}
       onKeyDown={event => {
         if (window.innerWidth <= 700) return;
         if (event.key === "ArrowLeft") go(step - 1);
@@ -180,7 +229,7 @@ export default function ProjectsSection() {
         <div className={styles.stage}>
           <div className={styles.volume} data-closed={!step} data-last={step === last && pages.length % 2 === 1}>
             {Array.from({ length: last + 1 }, (_, i) => (
-                <div key={i} className={styles.leaf} data-turned={i < step}
+                <div key={i} className={styles.leaf} data-sheet={i}
                   style={{ zIndex: i < step ? i + 1 : last + 1 - i }}>
                   {[2 * i, 2 * i + 1].map(number => number <= pages.length &&
                     <div key={number} className={number % 2 ? styles.back : styles.front}

@@ -1,5 +1,6 @@
 .section:global(#projects) {
   padding: 0;
+  --project-background: radial-gradient(ellipse at center, #49212b, #211c1e 78%);
   --wine: #801933;
   color: var(--wine);
   overflow: clip;
@@ -22,25 +23,19 @@
 .volume {
   aspect-ratio: 20 / 13;
   transform-style: preserve-3d;
-  transform: rotateX(6deg) rotateZ(-1deg);
-  transition: transform .7s ease;
 }
-.volume[data-closed=true] { transform: translateX(-25%) rotateY(-9deg) rotateZ(-4deg); }
-.volume[data-last=true] { transform: translateX(25%) rotateY(6deg); }
 .leaf {
   position: absolute;
   inset: 0 0 0 50%;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform .7s cubic-bezier(.4,0,.2,1), z-index .7s;
 }
-.leaf[data-turned=true] { transform: rotateY(-180deg); }
 .front, .back {
   position: absolute;
   inset: 0;
   container-type: inline-size;
   backface-visibility: hidden;
-  box-shadow: 0 2px #cfb6a3, 0 4px #f5e7dd, 0 16px 32px #47071826;
+  box-shadow: 0 2px #e4ccbb, 0 4px #fff2de, 0 10px 28px #ffdfca0c;
 }
 .back { transform: rotateY(180deg); }
 .front::after, .back::after {
@@ -48,7 +43,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg,#35101735,transparent 8%,#ffffff12 30%,transparent 78%,#40121c0d);
+  background: linear-gradient(90deg,#35101718,transparent 8%,#ffffff12 30%,transparent 78%,#40121c06);
 }
 .back::after { transform: scaleX(-1); }
 .cover,.page {
@@ -63,8 +58,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
-  background: var(--wine);
-  color: #ffe6be;
+  background: linear-gradient(135deg, #fff5e7, #f6d8cf);
+  color: #701932;
   outline: 1px solid currentColor;
   outline-offset: -4cqw;
 }
@@ -105,56 +100,92 @@
   cursor: pointer;
 }
 .section :focus-visible { outline: 3px solid #551226; outline-offset: 4px; }
-@media (prefers-reduced-motion:reduce) {
-  .volume,.leaf { animation: none; transition: none; }
-}
-
-/* The header arrives first, then the cover settles into its reading position. */
-@media (prefers-reduced-motion: no-preference) {
-  .sticky {
-    --arrival: var(--entrance, 1);
-    --remaining: calc(1 - var(--arrival));
+@media (min-width: 701px) {
+  .section:global(#projects) {
+    position: relative;
     isolation: isolate;
+    background: transparent;
+    color: #fff5ec;
+    scroll-margin-top: -120svh;
   }
+  .sticky { isolation: isolate; }
   .sticky::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(ellipse at 50% 52%, #fff6dd 0%, transparent 66%);
-    opacity: calc(.32 + var(--arrival) * var(--remaining) * 2);
+    background: var(--project-background);
+    clip-path: circle(var(--radius, 0vmax) at 50% 50%);
   }
-  .sticky :global(.rule) {
-    opacity: clamp(0, var(--arrival) * 3, 1);
-    transform: translateY(calc(var(--remaining) * 24px));
+  .section:global(#projects) .sticky :global(.rule) {
+    color: inherit;
+    border-color: #efc5b080;
   }
+  .controls, .sticky :global(.rule) {
+    opacity: var(--settled, 0);
+    visibility: hidden;
+  }
+  .section[data-ready=true] .controls,
+  .section[data-ready=true] .sticky :global(.rule) { visibility: visible; }
+  .controls button { border: 1px solid #efc5b0; }
+  .controls button:focus-visible { outline-color: #fff5ec; }
   .stage {
-    --lift: calc(var(--remaining) * var(--remaining));
-    transform: perspective(1450px)
-      translateY(calc(18svh * var(--lift)))
-      rotateX(calc(24deg * var(--lift)))
-      rotateZ(calc(12deg * var(--lift)))
-      scale(calc(1 - .24 * var(--lift)));
+    width: min(100%, 1040px, 94svh);
+    transform: perspective(1800px) var(--flight, translateY(110svh));
+    transform-style: preserve-3d;
   }
+  .volume {
+    aspect-ratio: 16 / 11;
+    transform: translateX(var(--shift, -25%));
+  }
+  .front, .back {
+    box-shadow: 0 1px #ecd9ce, 0 8px 26px #16050b22;
+    border-radius: 0 calc(5% * var(--curl, 0)) 0 0;
+  }
+  .front::after, .back::after {
+    background: linear-gradient(90deg, #35101729, transparent 8%, #fff8ea19 43%, transparent 75%, #3510170c),
+      linear-gradient(105deg, transparent 25%, rgb(255 248 229 / calc(.28 * var(--curl, 0))) 61%, rgb(47 12 26 / calc(.26 * var(--curl, 0))));
+  }
+  .leaf .page img { object-position: center 9%; }
+  .leaf .page h3 { letter-spacing: .01em; }
   .cover {
     position: relative;
+    display: block;
+    padding: 3cqw 0 0;
+    background: #fff6ea;
+    text-align: center;
+    outline: none;
     overflow: hidden;
   }
-  .cover::after {
-    content: "";
+  .section:global(#projects) .cover h2 { font-size: 26cqw; line-height: 1.05; }
+  .cover img {
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(112deg, transparent 38%, #ffe6be24 46%,
-      #fff8de55 50%, #ffe6be18 56%, transparent 62%);
-    transform: translateX(calc(-125% + 250% * var(--arrival)));
+    inset: 26% 0 0;
+    width: 100%;
+    height: 74%;
+    object-position: center 12%;
   }
-  .controls {
-    opacity: clamp(0, var(--arrival) * 4 - 2.5, 1);
-    transform: translateY(calc(28px * var(--remaining)));
+  .cover span:last-child {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 14cqw 6cqw 6cqw;
+    text-align: left;
+    font: 400 8cqw/1 var(--type);
+    letter-spacing: .025em;
+    color: #fff6ea;
+    background: linear-gradient(transparent, #20000aad);
   }
-  .controls:focus-within { opacity: 1; }
+  .cover small { display: block; margin-top: 2cqw; font: 500 3.4cqw Manrope, sans-serif; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  :global(#about):has(+ .section) {
+    min-height: 100svh;
+    translate: 0 var(--about-offset, 0px);
+  }
+  .section:global(#projects) { margin-top: -100svh; pointer-events: none; }
+  .section[data-ready=true] .sticky { pointer-events: auto; }
 }
 .mobileCards { display: none; }
 
@@ -200,7 +231,7 @@
   .track {
     display: block;
     color: #fff5ec;
-    background: radial-gradient(ellipse at center, #49212b, #211c1e 78%);
+    background: var(--project-background);
   }
   .panel {
     position: sticky;

@@ -54,8 +54,15 @@ export default function ProjectsSection() {
   useEffect(() => {
     const node = section.current;
     if (!node) return;
+    let previousEntrance = -1;
     const update = () => {
       const { top, distance } = scrollRange(node);
+      // Finish the entrance before the sticky page-turn sequence starts.
+      const entrance = Math.min(1, Math.max(0, 1 - top / (window.innerHeight * 0.86)));
+      if (entrance !== previousEntrance) {
+        node.style.setProperty("--entrance", String(entrance));
+        previousEntrance = entrance;
+      }
       const progress = Math.min(1, Math.max(0, -top / distance));
       setStep(Math.round(progress * last));
     };

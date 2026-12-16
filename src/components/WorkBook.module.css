@@ -117,3 +117,51 @@
 @media (prefers-reduced-motion:reduce) {
   .volume,.leaf,.single { animation: none; transition: none; }
 }
+
+/* The header arrives first, then the cover settles into its reading position. */
+@media (prefers-reduced-motion: no-preference) {
+  .sticky {
+    --arrival: var(--entrance, 1);
+    --remaining: calc(1 - var(--arrival));
+    isolation: isolate;
+  }
+  .sticky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 52%, #fff6dd 0%, transparent 66%);
+    opacity: calc(.32 + var(--arrival) * var(--remaining) * 2);
+  }
+  .sticky :global(.rule) {
+    opacity: clamp(0, var(--arrival) * 3, 1);
+    transform: translateY(calc(var(--remaining) * 24px));
+  }
+  .stage {
+    --lift: calc(var(--remaining) * var(--remaining));
+    transform: perspective(1450px)
+      translateY(calc(18svh * var(--lift)))
+      rotateX(calc(24deg * var(--lift)))
+      rotateZ(calc(12deg * var(--lift)))
+      scale(calc(1 - .24 * var(--lift)));
+  }
+  .cover {
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 38%, #ffe6be24 46%,
+      #fff8de55 50%, #ffe6be18 56%, transparent 62%);
+    transform: translateX(calc(-125% + 250% * var(--arrival)));
+  }
+  .controls {
+    opacity: clamp(0, var(--arrival) * 4 - 2.5, 1);
+    transform: translateY(calc(28px * var(--remaining)));
+  }
+  .controls:focus-within { opacity: 1; }
+}

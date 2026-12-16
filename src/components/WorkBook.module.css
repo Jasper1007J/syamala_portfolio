@@ -35,7 +35,7 @@
   transition: transform .7s cubic-bezier(.4,0,.2,1), z-index .7s;
 }
 .leaf[data-turned=true] { transform: rotateY(-180deg); }
-.front, .back, .single {
+.front, .back {
   position: absolute;
   inset: 0;
   container-type: inline-size;
@@ -105,17 +105,8 @@
   cursor: pointer;
 }
 .section :focus-visible { outline: 3px solid #551226; outline-offset: 4px; }
-@media (max-width:700px) {
-  .stage { width: min(100%, 430px, 48svh); }
-  .stage .volume[data-closed] { aspect-ratio: 10/13; transform: none; }
-  .single { animation: reveal .55s ease-out; transform-origin: left; }
-  .controls button { padding-inline: 14px; }
-}
-@keyframes reveal {
-  from { transform: rotateY(-65deg); opacity: .3; }
-}
 @media (prefers-reduced-motion:reduce) {
-  .volume,.leaf,.single { animation: none; transition: none; }
+  .volume,.leaf { animation: none; transition: none; }
 }
 
 /* The header arrives first, then the cover settles into its reading position. */
@@ -164,4 +155,121 @@
     transform: translateY(calc(28px * var(--remaining)));
   }
   .controls:focus-within { opacity: 1; }
+}
+.mobileCards { display: none; }
+
+@media (max-width: 700px) {
+  .section:global(#projects) { height: auto !important; }
+  .sticky { display: none; }
+  .mobileCards {
+    display: grid;
+    gap: 24px;
+    width: min(100%, 500px);
+    margin-inline: auto;
+    padding: 48px 18px 64px;
+  }
+  .section:global(#projects) .mobileCards h2 {
+    font: 400 clamp(42px, 12vw, 64px)/1 var(--type);
+    margin: 0 0 6px;
+  }
+  .cardSlot { min-width: 0; }
+  .cardSlot .page {
+    height: auto;
+    padding: 0 18px 20px;
+    overflow: hidden;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px #401d2529;
+    font: 500 15px/1.5 Manrope, sans-serif;
+  }
+  .cardSlot img {
+    width: calc(100% + 36px);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1.48;
+    margin: 0 -18px 16px;
+  }
+  .cardSlot h3 { font-size: clamp(30px, 8vw, 44px); margin: 5px 0 8px; }
+  .cardSlot .page > span, .cardSlot small, .cardSlot a { font-size: 12px; }
+  .cardSlot small, .cardSlot a { margin-top: 10px; }
+  .cardSlot li { padding: 6px 0; }
+}
+.track { display: none; }
+
+@media (max-width: 700px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .mobileCards { display: none; }
+  .track {
+    display: block;
+    color: #fff5ec;
+    background: radial-gradient(ellipse at center, #49212b, #211c1e 78%);
+  }
+  .panel {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: max(68px, 9svh) 6vw max(16px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) 176px;
+    gap: 12px;
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; }
+  .section:global(#projects) .bar h2 {
+    margin: 0;
+    font: 400 32px/1 var(--type);
+    color: inherit;
+  }
+  .bar span { font: 800 12px Manrope, sans-serif; letter-spacing: .14em; }
+  .stack {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    isolation: isolate;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, black 13%, black 87%, transparent);
+  }
+  .photo {
+    grid-area: 1 / 1;
+    position: relative;
+    width: min(78vw, 40svh, 390px);
+    height: min(48%, 59vw);
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow: 0 9px 18px #08020480;
+  }
+  .photo:not(:first-child) { opacity: 0; }
+  .photo img { object-fit: cover; object-position: center 25%; }
+  .caption { padding-right: 52px; overflow-y: auto; }
+  .caption .page {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: 500 14px/1.4 Manrope, sans-serif;
+    animation: caption-in .24s ease-out;
+  }
+  .caption .page h3 { color: inherit; font: 400 clamp(27px, 8vw, 38px)/1 var(--type); margin: 6px 0; }
+  .caption .page > span,.caption .page small,.caption .page a {
+    color: #efc5b0;
+    font: 800 11px/1.4 Manrope, sans-serif;
+    margin-top: 6px;
+  }
+  .caption .page li { padding: 1px 0; border: 0; font-size: 13px; }
+  .arrows {
+    position: absolute;
+    right: 6vw;
+    bottom: max(60px, 8svh);
+    display: grid;
+    gap: 8px;
+  }
+  .arrows button {
+    border-radius: 50%;
+    border: 1px solid #ffe0cd80;
+    color: inherit;
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .arrows button:disabled { opacity: .35; }
+  .panel :focus-visible { outline: 2px solid #ffe0cd; }
+}
+@keyframes caption-in {
+  from { opacity: .45; transform: translateY(5px); }
 }

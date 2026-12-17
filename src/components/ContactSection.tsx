@@ -40,7 +40,7 @@ export default function ContactSection() {
         <p>Have a project in mind? I’d love to hear about it.</p>
         <form
           name="portfolio-contact"
-          action="/contact.html"
+          action="/.netlify/functions/contact"
           method="POST"
           aria-label="Contact Syamala"
           onSubmit={submit}

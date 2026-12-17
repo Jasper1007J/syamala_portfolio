@@ -107,7 +107,7 @@ export default function ContactSection() {
             {status === "sent" && "Thank you! Your message was received."}
             {status === "error" && (
               <>
-                Couldn’t send your message. Please retry or{" "}
+                Message not sent. Try again now or{" "}
                 <a href={"mailto:" + p.email}>email me directly</a>.
               </>
             )}

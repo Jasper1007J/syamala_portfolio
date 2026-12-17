@@ -28,7 +28,7 @@ export default async (request: Request) => {
       to: [to],
       reply_to: email,
       subject: `New portfolio enquiry from ${name}`,
-      html: `<div style="font-family:Arial,sans-serif;color:#24000d;max-width:640px"><h1 style="color:#8f0029">New portfolio enquiry</h1><p><strong>Name: </strong>${escapeHtml(name)}</p><p><strong>Email: </strong>${escapeHtml(email)}</p><p><strong>Message: </strong>${escapeHtml(message).replace(/\n/g, "<br>")}</p></div>`,
+      html: `<div style="font-family:Arial,sans-serif;color:#24000d;max-width:640px"><h1 style="color:#8f0029">New portfolio enquiry</h1><p><strong>Name: </strong>${escapeHtml(name)}</p><p><strong>Email: </strong>${escapeHtml(email)}</p><p><strong>Message: </strong>${escapeHtml(message).replace(/\n/g, "<br>")}</p><hr><p style="color:#777">Syamala Tunuguntla portfolio</p></div>`,
     }),
   });
   if (!response.ok) return json({ error: "Email provider rejected the request" }, 502);

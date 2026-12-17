@@ -1,7 +1,7 @@
 footer#contact {
   display: grid;
   grid-template-columns: 51% 49%;
-  padding: 4vw 5vw 1vw;
+  padding: 2.8vw 5vw 0.6vw;
   min-height: 0;
   text-align: left;
   background:
@@ -25,7 +25,7 @@ footer#contact {
   letter-spacing: 0.45em;
 }
 #contact h2 {
-  margin: 1.6vw 0 1vw;
+  margin: 1.2vw 0 0.8vw;
   font:
     400 4.65vw/1.08 "Bodoni Moda",
     serif;
@@ -39,7 +39,7 @@ footer#contact {
     sans-serif;
 }
 #contact form {
-  margin-top: 2vw;
+  margin-top: 1.5vw;
   width: 93%;
 }
 #contact fieldset {
@@ -124,7 +124,7 @@ footer#contact {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin: 1vw auto;
+  margin: 0.5vw auto;
   font:
     500 clamp(14px, 1.55vw, 28px)/1.5 Manrope,
     sans-serif;
@@ -154,14 +154,14 @@ footer#contact {
 @media (max-width: 800px) {
   footer#contact {
     grid-template-columns: 100%;
-    padding: 44px 6vw 20px;
+    padding: 30px 6vw 12px;
   }
   #contact h2 {
     font-size: 8.8vw;
-    margin: 22px 0 16px;
+    margin: 16px 0 12px;
   }
   #contact form {
-    margin-top: 24px;
+    margin-top: 18px;
     width: 100%;
   }
   #contact .contact-photo {
@@ -175,7 +175,7 @@ footer#contact {
   #contact address {
     flex-direction: column;
     align-items: flex-start;
-    margin: 12px 0 24px;
+    margin: 6px 0 16px;
     font-size: 16px;
   }
 }

@@ -151,7 +151,7 @@ export default function Hero() {
           <p>
             Western &amp; Semi-Classical Dancer
             <br />
-            Actor &amp; Model
+            Actor and Model
           </p>
         </div>
         <a className="pill" href="#projects">

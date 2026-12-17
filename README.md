@@ -39,6 +39,17 @@ The separate standalone HTML preview embeds photos, fonts, JavaScript and the PD
 
 ## Contact notifications
 
+### Resend custom email
+
+The contact form sends a branded email through `netlify/functions/contact.mts`.
+Add these Netlify environment variables before enabling it:
+
+- `RESEND_API_KEY` — a Resend API key
+- `RESEND_FROM_EMAIL` — a sender on a domain verified in Resend, such as `Portfolio <hello@example.com>`
+- `CONTACT_TO_EMAIL` — the inbox that should receive enquiries
+
+Deploy after adding the variables. The form replies to the visitor's submitted email.
+
 Netlify Forms reads the hidden form in `public/contact.html` during deployment.
 Keep its field names in sync with ContactSection. Enable form detection in
 Netlify under Forms before deploying. If detection was off, redeploy after enabling it.

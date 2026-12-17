@@ -1,7 +1,7 @@
 export const profile = {
   first: "Syamala",
   last: "Tunuguntla",
-  email: "syamala.t@gmail.com",
+  email: "jasperchandu2003@gmail.com",
   phone: "+1 309-532-8678",
   instagram: "syamala_tunuguntla",
   bio: [

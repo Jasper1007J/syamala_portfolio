@@ -36,3 +36,17 @@ The poster keeps the red portrait and layered type. The ivory, champagne and bur
 Use the four-square gallery button to switch to a still grid. Swipe horizontally in the mosaic or viewer, or use the arrow keys. The grid returns to a paused mosaic. The email copy action uses the browser clipboard when available and falls back to text selection. Use HTTPS or localhost for clipboard access.
 
 The separate standalone HTML preview embeds photos, fonts, JavaScript and the PDF. It uses the same React components with standard image elements for local viewing. Publish the Next.js output in out/ for hosting.
+
+## Contact notifications
+
+Netlify Forms reads the hidden form in `public/contact.html` during deployment.
+Keep its field names in sync with ContactSection. Enable form detection in
+Netlify under Forms before deploying. If detection was off, redeploy after enabling it.
+Verify that `portfolio-contact` appears under Forms.
+
+In Project configuration → Notifications → Emails and webhooks → Form submission
+notifications, add an Email notification for `portfolio-contact` to
+`syamala.t@gmail.com`. Check for an existing notification first to avoid duplicates.
+The visitor's email field provides the reply address. Successful submission
+means Netlify accepted the request. Confirm delivery separately by checking
+a test submission in Forms and in the destination inbox.

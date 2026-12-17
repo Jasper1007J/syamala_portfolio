@@ -32,7 +32,7 @@ header {
 }
 header.paper {
   background: #090909f5;
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid #ffffff21;
 }
 header::after {
@@ -585,6 +585,16 @@ header.paper a:hover,
   color: var(--gold);
 }
 
+#top.light-motion :is(.hero-atmosphere, .hero-haze) {
+  display: none;
+}
+#top.light-motion .hero-figure .portrait {
+  filter: none;
+}
+body:has(#top.light-motion) header.paper {
+  backdrop-filter: none;
+}
+
 /* Hero portrait, drifting motes, and low haze */
 #top .hero-figure {
   inset: 15% 0 3%;
@@ -603,7 +613,7 @@ header.paper a:hover,
   object-fit: contain;
   transform: none;
   filter: drop-shadow(0 0 26px #09000288);
-  mask-image: linear-gradient(#000 83%, transparent 100%);
+  mask-image: linear-gradient(black 83%, #000d 87%, #0002 96%, transparent);
 }
 #top .hero-atmosphere {
   inset: 0;
@@ -702,15 +712,17 @@ header.paper a:hover,
 
 /* Blush palette for the welcome animation and hero */
 :root {
-  --hero-blush: #faede9;
-  --hero-rose: #e9b2b9;
+  --hero-blush: hsl(344 60% 95%);
+  --blush-mid: hsl(344 58% 92%);
+  --blush-deep: hsl(344 52% 88%);
+  --hero-rose: hsl(344 55% 81%);
   --hero-wine: #70132b;
   --hero-champagne: #b78e61;
 }
 
 header:not(.paper) {
   color: var(--hero-wine);
-  background: linear-gradient(#faede9f2, #faede900);
+  background: linear-gradient(#faeaf0f2, #faeaf0cd 25%, #faeaf024 75%, transparent);
 }
 header:not(.paper) .actions a {
   border-color: var(--hero-wine);
@@ -733,7 +745,10 @@ header:not(.paper) .logo .star,
   background: linear-gradient(
     165deg,
     var(--hero-blush) 18%,
-    #f7dfdc 57%,
+    var(--hero-blush) 26%,
+    var(--blush-mid) 48%,
+    var(--blush-deep) 60%,
+    hsl(344 54% 82%) 88%,
     var(--hero-rose)
   );
 }
@@ -797,7 +812,7 @@ header:not(.paper) .logo .star,
   background:
     radial-gradient(ellipse at 34% 100%, #faededcc, transparent 67%),
     radial-gradient(ellipse at 72% 100%, #e9b2b999, transparent 65%),
-    linear-gradient(transparent, #e9b2b977);
+    linear-gradient(transparent, #e9b2b912 25%, #e9b2b965 75%, #e9b2b977);
 }
 #top :focus-visible,
 header:not(.paper) :focus-visible {
@@ -817,7 +832,7 @@ body:not(:has(:target)) .welcome {
 }
 @media (max-width: 650px) {
   #top .baseline {
-    background: linear-gradient(transparent, #f7d9dcf5 75%);
+    background: linear-gradient(transparent, #f7d9dc24 19%, #f7d9dcd1 56%, #f7d9dcf5 75%);
   }
 }
 @media (forced-colors: active) {
@@ -834,7 +849,7 @@ body {
 header.paper {
   background: #faede9f5;
   color: var(--hero-wine);
-  border-color: #70132b24;
+  border-color: transparent;
 }
 header.paper .actions a {
   border-color: #70132b75;
@@ -867,16 +882,16 @@ summary:hover {
 }
 
 #about {
-  background: linear-gradient(var(--hero-blush), #f8e2df);
+  background: linear-gradient(var(--hero-blush) 8%, hsl(344 59% 94.6%) 25%, hsl(344 58% 92.4%) 75%, var(--blush-mid) 92%);
   padding: 0;
   margin: 0;
 }
 #projects {
-  background: linear-gradient(#f8e2df, #efd0d3);
+  background: linear-gradient(var(--blush-mid), hsl(344 57% 91.5%) 25%, hsl(344 53% 88.5%) 75%, var(--blush-deep));
   padding:0;
 }
 section#gallery {
-  background: linear-gradient(#efd0d3, var(--hero-blush));
+  background: linear-gradient(var(--blush-deep), hsl(344 53% 89%) 25%, hsl(344 59% 94%) 75%, var(--hero-blush));
   color: var(--hero-wine);
 }
 #contact {
@@ -955,7 +970,7 @@ dialog button:hover {
 }
 .stills span {
   color: #fffafa;
-  background: linear-gradient(transparent, #70132be8);
+  background: linear-gradient(transparent, #70132b23 25%, #70132bc5 75%, #70132be8);
 }
 dialog {
   color: var(--hero-wine);

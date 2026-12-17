@@ -19,7 +19,8 @@ export function mountDisc(host: HTMLElement) {
     alpha: true,
     antialias: true,
   });
-  renderer.setSize(900, 900, false);
+  const size = Math.min(640, Math.ceil(host.offsetWidth * devicePixelRatio));
+  renderer.setSize(size, size, false);
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
   camera.position.z = 2;

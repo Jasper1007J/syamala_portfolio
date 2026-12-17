@@ -8,9 +8,10 @@ footer#contact {
   background:
     radial-gradient(
       ellipse 70% 47% at 40% 41%,
-      #a4002b,
-      #570018 43%,
-      #160007 78%,
+      #a4002b 5%,
+      #980028 20%,
+      #570017 45%,
+      #160006 74%,\n      #090205 90%,
       transparent
     ),
     #050304;
@@ -114,7 +115,7 @@ footer#contact {
 }
 #contact .contact-photo {
   position: relative;
-  mask-image: linear-gradient(black 75%, transparent);
+  mask-image: linear-gradient(black 75%, #000e 81%, #0002 94%, transparent);
 }
 #contact img {
   position: absolute;

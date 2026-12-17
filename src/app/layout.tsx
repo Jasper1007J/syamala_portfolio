@@ -9,7 +9,14 @@ import "./editorial.css";
 import { seo } from "../data/portfolio";
 export const metadata: Metadata = {
   ...seo,
-  openGraph: { ...seo, type: "website" },
+  metadataBase: new URL("https://syamalatunuguntla.netlify.app"),
+  authors: [{ name: seo.title }],
+  alternates: { canonical: "/" },
+  openGraph: {
+    ...seo, type: "website", url: "/", siteName: seo.title,
+    images: [{ url: "/portfolio-preview.jpg", width: 1200, height: 630, alt: seo.title + " — Actor, dancer and model" }],
+  },
+  twitter: { ...seo, card: "summary_large_image", images: ["/portfolio-preview.jpg"] },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

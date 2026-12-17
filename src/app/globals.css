@@ -15,6 +15,38 @@
     sans-serif;
   scroll-behavior: smooth;
   scroll-padding-top: 76px;
+  overflow-x: clip;
+}
+button, .pill, [role="button"] {
+  white-space: nowrap;
+}
+code, pre, kbd, samp {
+  font-variant-numeric: slashed-zero;
+  font-feature-settings: "zero";
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+blockquote, article p {
+  hanging-punctuation: first last;
+}
+mark {
+  color: inherit;
+}
+mark {
+  background: var(--hero-rose);
+  padding-inline: .16em;
+  margin-inline: -.16em;
+  box-decoration-break: clone;
+}
+body :focus-visible {
+  outline: 3px solid var(--hero-wine);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px white;
+}
+body :is(button, a, summary):focus-visible {
+  scroll-margin-block: 1rem;
 }
 * {
   box-sizing: border-box;
@@ -81,7 +113,7 @@ header {
     background 0.3s,
     height 0.3s,
     color 0.3s;
-  background: linear-gradient(#11111499, transparent);
+  background: linear-gradient(#23091299, #23091280 25%, #23091218 75%, transparent);
 }
 header.paper {
   height: 76px;
@@ -164,7 +196,7 @@ svg {
   right: var(--pad);
   background: white;
   color: black;
-  box-shadow: 0 12px 70px #0003;
+  box-shadow: 0 12px 70px #430d1d33;
   display: grid;
   padding: 20px 30px;
   gap: 0;
@@ -331,7 +363,7 @@ footer {
   padding: 6vw var(--pad);
 }
 .rule {
-  border-top: 1px solid #ccc;
+  border-top: 0;
   padding-top: 16px;
   letter-spacing: 0.13em;
 }
@@ -370,7 +402,7 @@ h2 {
   text-align: center;
   color: white;
   padding-top: 14%;
-  box-shadow: 0 0 40px #0005;
+  box-shadow: 0 0 40px #430d1d55;
 }
 .poster strong {
   font-size: 5.6vw;
@@ -598,7 +630,7 @@ footer img {
     bottom: 0;
     inset-inline: 0;
     padding: 12svh var(--pad) 4svh;
-    background: linear-gradient(transparent, #08080aeb 70%);
+    background: linear-gradient(transparent, #08080a22 18%, #08080ac9 52%, #08080aeb 70%);
   }
   .baseline p {
     max-width: 45vw;
@@ -774,9 +806,9 @@ h1 {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .headline span,
+    .headline h2,
     .poster,
-    footer img {
+    footer .contact-photo {
       animation: enter linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;

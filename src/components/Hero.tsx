@@ -12,13 +12,34 @@ export default function Hero() {
     const hero = disc.current!.parentElement!;
     const header = document.querySelector("header");
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    // Sample briefly on entry. Keep the CSS disc on devices with little frame headroom.
+    let lightMotion = false;
+    let sampleFrame = 0;
+    let previous = 0;
+    let samples = 0;
+    let slow = 0;
+    function sample(now: number) {
+      if (previous && now - previous > 1000 / 30) slow++;
+      previous = now;
+      if (slow >= 3) {
+        lightMotion = true;
+        hero.classList.add("light-motion");
+        resetPointer();
+        dispose?.();
+        dispose = undefined;
+        update();
+      } else if (++samples < 150) {
+        sampleFrame = requestAnimationFrame(sample);
+      }
+    }
+    if (!media.matches) sampleFrame = requestAnimationFrame(sample);
     function update() {
       frame = 0;
       const y = Math.min(
         1,
         Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight),
       );
-      hero.style.setProperty("--progress", String(media.matches ? 0 : y));
+      hero.style.setProperty("--progress", String(media.matches || lightMotion ? 0 : y));
       header?.classList.toggle("paper", y > 0.82);
     }
     function scroll() {
@@ -37,11 +58,19 @@ export default function Hero() {
         layer?.style.setProperty("--hero-y", y.toFixed(2) + "px");
       }
     }
+    let pointerFrame = 0;
     function resetPointer() {
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
       setOffset(0, 0);
     }
     function followPointer(event: PointerEvent) {
-      if (media.matches || event.pointerType !== "mouse") return;
+      if (lightMotion || media.matches || event.pointerType !== "mouse") return;
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = requestAnimationFrame(() => movePointer(event));
+    }
+    function movePointer(event: PointerEvent) {
+      pointerFrame = 0;
       const bounds = hero.getBoundingClientRect();
       if (event.clientY >= bounds.bottom) return resetPointer();
       const x = (event.clientX - bounds.left) / bounds.width - 0.5;
@@ -53,10 +82,10 @@ export default function Hero() {
     window.addEventListener("blur", resetPointer);
     media.addEventListener("change", resetPointer);
     update();
-    if (!media.matches)
+    if (!media.matches && matchMedia("(hover: hover) and (pointer: fine)").matches)
       import("./disc")
         .then(({ mountDisc }) => {
-          if (active && disc.current) dispose = mountDisc(disc.current);
+          if (active && !lightMotion && disc.current) dispose = mountDisc(disc.current);
         })
         .catch(() => {});
     addEventListener("scroll", scroll, { passive: true });
@@ -73,6 +102,9 @@ export default function Hero() {
       media.removeEventListener("change", resetPointer);
       resetPointer();
       active = false;
+      cancelAnimationFrame(sampleFrame);
+      hero.classList.remove("light-motion");
+      cancelAnimationFrame(pointerFrame);
       dispose?.();
       cancelAnimationFrame(frame);
       removeEventListener("scroll", scroll);

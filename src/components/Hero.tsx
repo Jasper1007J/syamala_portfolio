@@ -137,7 +137,7 @@ export default function Hero() {
           width={1066}
           height={1600}
           className="portrait"
-          src="/images/07-Syamala-Red-Profile.svg"
+          src="/images/07-Syamala-Red-Profile.webp"
           alt={photos[2].alt}
           priority
         />

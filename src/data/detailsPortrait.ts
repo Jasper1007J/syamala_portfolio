@@ -15,7 +15,7 @@ export type PortraitCallout = {
 // Change src and alt to swap the full-length portrait. Reposition the source
 // boxes and connectors for the new pose. All positions use the 680 × 700 canvas.
 export const detailsPortrait = {
-  src: "/images/Syamala-Avatar.svg",
+  src: "/images/Syamala-Avatar.webp",
   alt: "Syamala standing in a full-length red dress",
   canvas: { width: 680, height: 700 },
   portrait: [90, -45, 500, 750] as Box,

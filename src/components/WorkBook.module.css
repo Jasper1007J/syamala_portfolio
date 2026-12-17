@@ -115,7 +115,7 @@
     inset: 0;
     z-index: -1;
     background: var(--project-background);
-    clip-path: circle(var(--radius, 0vmax) at 50% 50%);
+    clip-path: circle(var(--radius, 72vmax) at 50% 50%);
   }
   .section:global(#projects) .sticky :global(.rule) {
     color: inherit;
@@ -131,7 +131,7 @@
   .controls button:focus-visible { outline-color: #fff5ec; }
   .stage {
     width: min(100%, 1040px, 94svh);
-    transform: perspective(1800px) var(--flight, translateY(110svh));
+    transform: perspective(1800px) var(--flight, translateY(0));
     transform-style: preserve-3d;
   }
   .volume {
@@ -184,7 +184,7 @@
     min-height: 100svh;
     translate: 0 var(--about-offset, 0px);
   }
-  .section:global(#projects) { margin-top: -100svh; pointer-events: none; }
+  .section:global(#projects)[data-enhanced] { margin-top: -100svh; pointer-events: none; }
   .section[data-ready=true] .sticky { pointer-events: auto; }
 }
 .mobileCards { display: none; }
@@ -304,3 +304,28 @@
 @keyframes caption-in {
   from { opacity: .45; transform: translateY(5px); }
 }
+
+/* Keep all credits readable until the interactive layout is mounted. */
+.section:global(#projects):not([data-enhanced]) {
+  height: auto !important;
+  background: var(--project-background);
+  color: #fff5ec;
+}
+.section:not([data-enhanced]) .sticky,
+.section:not([data-enhanced]) .track { display: none; }
+.section:not([data-enhanced]) .mobileCards {
+  display: grid;
+  max-width: 960px;
+  margin: auto;
+  padding: 5vw;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+.section:global(#projects):not([data-enhanced]) .mobileCards h2 {
+  grid-column: 1 / -1;
+  color: inherit;
+  font: 400 48px/1 var(--type);
+}
+.section:not([data-enhanced]) .cardSlot { container-type: inline-size; }
+.section:not([data-enhanced]) .page { height: auto; }
+.section:not([data-enhanced]) .page img { height: auto; aspect-ratio: 1.5; }

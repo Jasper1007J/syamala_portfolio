@@ -38,6 +38,24 @@ function scrollRange(node: HTMLElement) {
   return { top, distance: Math.max(1, height - node.children[0].getBoundingClientRect().height) };
 }
 
+// Follow wheel and touch input at the same rate on 60 Hz and 120 Hz displays.
+function scrollFollower() {
+  let current = -1;
+  let lastFrame = 0;
+  return (target: number, now: number, instant: boolean) => {
+    const elapsed = Math.max(1, Math.min(40, now - lastFrame));
+    lastFrame = now;
+    const delta = target - current;
+    if (instant || current < 0 || Math.abs(delta) < .0005) {
+      current = target;
+    } else {
+      const lag = Math.max(-.55, Math.min(.55, delta));
+      current = target - lag * Math.exp(-elapsed / 72);
+    }
+    return current;
+  };
+}
+
 function MobileDeck() {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -48,19 +66,26 @@ function MobileDeck() {
     const cards = Array.from(node.querySelectorAll<HTMLElement>("[data-photo]"));
     const mobile = window.matchMedia("(max-width: 700px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)");
     let frame = 0;
+    const follow = scrollFollower();
     let previous = -1;
 
-    function paint() {
+    function paint(now = performance.now()) {
       frame = 0;
       if (!node || !mobile.matches) return;
       const { top, distance } = scrollRange(node);
-      const position = Math.max(0, Math.min(1, -top / distance)) * (cards.length - 1);
+      const target = Math.max(0, Math.min(1, -top / distance)) * (cards.length - 1);
+      const position = follow(target, now, previous < 0);
+      if (position !== target) schedule();
       if (position === previous) return;
+      if (Math.round(previous) !== Math.round(position)) setActive(Math.round(position));
       previous = position;
-      setActive(Math.round(position));
       cards.forEach((card, index) => {
         const offset = index - position;
         const depth = Math.abs(offset);
+        if (depth > 3) {
+          card.style.opacity = "0";
+          return;
+        }
         const tilt = Math.min(1, depth);
         const direction = Math.sign(offset);
         // Leave space for the full-size photo and compress the outer cards.
@@ -130,18 +155,24 @@ export default function ProjectsSection() {
     const node = section.current;
     if (!node) return;
     const desktop = window.matchMedia("(min-width: 701px)");
+    const stage = node.querySelector<HTMLElement>("."+styles.stage)!;
+    const volume = node.querySelector<HTMLElement>("."+styles.volume)!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const about = node.previousElementSibling;
     const backdrop = about instanceof HTMLElement && about.id === "about" ? about : null;
     const sheets = Array.from(node.querySelectorAll<HTMLElement>("[data-sheet]"));
     let frame = 0;
+    const fractions: number[] = [];
+    let currentPage = -1;
+    let previousCircle = -1;
+    const follow = scrollFollower();
     let previous = -1;
     function ease(value: number) {
       const t = Math.max(0, Math.min(1, value));
       return t * t * (3 - 2 * t);
     }
 
-    const update = () => {
+    const update = (now = performance.now()) => {
       frame = 0;
       if (!desktop.matches) {
         backdrop?.style.removeProperty("--about-offset");
@@ -151,40 +182,51 @@ export default function ProjectsSection() {
       const { top, distance } = scrollRange(node);
       const offset = Math.max(0, Math.min(distance, -top));
       const unit = distance / (intro + last);
-      const time = offset / unit;
       const still = reduced.matches;
-      // Hold the end of About beneath the magazine until the circle fills the screen.
-      if (backdrop) {
-        backdrop.style.setProperty("--about-offset", still ? "0px" : Math.min(offset, unit * 1.25) + "px");
-      }
+      const target = offset / unit;
+      const time = follow(target, now, still || previous < 0 || target === intro + last);
+      if (time !== target) schedule();
       if (previous === time) return;
       previous = time;
+      // Hold the end of About beneath the magazine until the circle fills the screen.
+      if (backdrop && !still) {
+        backdrop.style.setProperty("--about-offset", Math.min(offset, unit * 1.25) + "px");
+      }
       const rise = still ? 1 : ease(time / .72);
       const circle = still ? 1 : ease((time - .56) / .61);
       const settle = still ? 1 : ease((time - .99) / .56);
       const position = Math.max(0, time - intro);
-      const page = Math.round(position);
-      const turn = (index: number) => still ? Number(index < page) : ease((position - index - .16) / .68);
+      const page = Math.min(last, Math.round(position));
+      const turn = (index: number) => still ? Number(index < page) : ease(position - index);
       const opening = turn(0);
       const end = pages.length % 2 ? turn(last - 1) : 0;
       const angle = 1 - settle;
       const bend = Math.sin(Math.PI * turn(Math.floor(position)));
-      node.dataset.ready = String(settle > .05);
-      node.style.setProperty("--radius", circle * 72 + "vmax");
+      const ready = String(settle > .05);
+      if (node.dataset.ready !== ready) node.dataset.ready = ready;
+      if (previousCircle !== circle) {
+        node.style.setProperty("--radius", circle * 72 + "vmax");
+        previousCircle = circle;
+      }
       node.style.setProperty("--settled", String(settle));
-      node.style.setProperty("--shift", (end + opening - 1) * 25 + "%");
-      node.style.setProperty("--flight", `translate3d(${(1-rise)*34}vw, ${(1-rise)*108}svh, 0)
+      volume.style.setProperty("--shift", (end + opening - 1) * 25 + "%");
+      stage.style.setProperty("--flight", `translate3d(${(1-rise)*34}vw, ${(1-rise)*108}svh, 0)
         scale(${1 - angle*.35 - bend*.17}) rotateZ(${angle*24 - 4 + opening*3}deg)
         rotateX(${angle*23 + 4}deg) rotateY(${-angle*33}deg)`);
       sheets.forEach((sheet, index) => {
         const fraction = turn(index);
+        if (fractions[index] === fraction) return;
+        fractions[index] = fraction;
         const curl = Math.sin(Math.PI * fraction);
-        sheet.style.transform = `translateZ(${-Math.abs(index-position+.5)*.3}px)
+        sheet.style.transform = `translateZ(${(fraction === 1 ? index : last - index) * .25}px)
           rotateY(${-180*fraction}deg) skewY(${-3*curl}deg)`;
         sheet.style.setProperty("--curl", String(curl));
-        sheet.style.zIndex = String(curl > .001 ? last + 2 : index < page ? index + 1 : last + 1 - index);
+        sheet.style.zIndex = String(curl > .001 ? last + 2 : fraction === 1 ? index + 1 : last + 1 - index);
       });
-      setStep(page);
+      if (page !== currentPage) {
+        currentPage = page;
+        setStep(page);
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -193,12 +235,20 @@ export default function ProjectsSection() {
       previous = -1;
       schedule();
     };
+    node.dataset.enhanced = "true";
     update();
+    const resize = new ResizeObserver(reset);
+    resize.observe(node);
+    if (backdrop) resize.observe(backdrop);
+    window.addEventListener("pageshow", reset);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", reset);
     reduced.addEventListener("change", reset);
     return () => {
       cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("pageshow", reset);
+      delete node.dataset.enhanced;
       backdrop?.style.removeProperty("--about-offset");
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", reset);
@@ -218,7 +268,7 @@ export default function ProjectsSection() {
     });
   }
   return (
-    <section ref={section} id="projects" style={{ height: (100 + (intro + last) * 86) + "svh" }} className={styles.section} aria-label={book.subtitle}
+    <section ref={section} id="projects" style={{ height: (100 + (intro + last) * 72) + "svh" }} className={styles.section} aria-label={book.subtitle}
       onKeyDown={event => {
         if (window.innerWidth <= 700) return;
         if (event.key === "ArrowLeft") go(step - 1);

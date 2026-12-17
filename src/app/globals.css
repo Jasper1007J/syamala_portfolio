@@ -122,10 +122,8 @@ nav {
 nav a {
   padding: 12px 0;
 }
-nav:not(#menu) a + a:before {
-  content: "•";
-  margin-right: 1.55vw;
-  opacity: 0.55;
+nav:not(#menu) {
+  gap: 3.1vw;
 }
 .actions {
   gap: 5px;

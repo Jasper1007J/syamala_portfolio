@@ -197,11 +197,18 @@ export default function ProjectsSection() {
       const settle = still ? 1 : ease((time - .99) / .56);
       const position = Math.max(0, time - intro);
       const page = Math.min(last, Math.round(position));
-      const turn = (index: number) => still ? Number(index < page) : ease(position - index);
+      const turn = (index: number) => still ? Number(index < page) : ease((position - index - .035) / .93);
       const opening = turn(0);
       const end = pages.length % 2 ? turn(last - 1) : 0;
       const angle = 1 - settle;
-      const bend = Math.sin(Math.PI * turn(Math.floor(position)));
+      const phase = turn(Math.floor(position));
+      const bend = phase === 1 ? 0 : Math.sin(Math.PI * phase);
+      const flat = opening === 1 && bend === 0;
+      if (stage.dataset.flat !== String(flat)) stage.dataset.flat = String(flat);
+      // Project the moving sheet onto the background so only its outline glows.
+      const left = Math.max(0, -Math.cos(Math.PI * opening));
+      const right = Math.max(0, Math.cos(Math.PI * end));
+      stage.style.setProperty("--glow-inset", (2 - left - right) * 25 + "%");
       const ready = String(settle > .05);
       if (node.dataset.ready !== ready) node.dataset.ready = ready;
       if (previousCircle !== circle) {
@@ -211,14 +218,22 @@ export default function ProjectsSection() {
       node.style.setProperty("--settled", String(settle));
       volume.style.setProperty("--shift", (end + opening - 1) * 25 + "%");
       stage.style.setProperty("--flight", `translate3d(${(1-rise)*34}vw, ${(1-rise)*108}svh, 0)
-        scale(${1 - angle*.35 - bend*.17}) rotateZ(${angle*24 - 4 + opening*3}deg)
-        rotateX(${angle*23 + 4}deg) rotateY(${-angle*33}deg)`);
+        scale(${1 - angle*.35 - bend*.17}) rotateZ(${angle*24 - 4 + opening*4 - bend}deg)
+        rotateX(${angle*23 + 4*(1-opening) + 4*bend}deg) rotateY(${-angle*33}deg)`);
+      // Keep only the exposed sheets and the moving leaf in the 3D scene.
+      // Coplanar backs can otherwise paint over the last page after a turn.
+      const moving = Math.floor(position);
+      const leftSheet = moving - Number(phase < 1);
+      const rightSheet = moving + Number(phase > 0);
       sheets.forEach((sheet, index) => {
+        const exposed = index >= leftSheet && index <= rightSheet && index * 2 <= pages.length;
+        if (sheet.hidden === exposed) sheet.hidden = !exposed;
+        if (!exposed) return;
         const fraction = turn(index);
         if (fractions[index] === fraction) return;
         fractions[index] = fraction;
-        const curl = Math.sin(Math.PI * fraction);
-        sheet.style.transform = `translateZ(${(fraction === 1 ? index : last - index) * .25}px)
+        const curl = fraction === 1 ? 0 : Math.sin(Math.PI * fraction);
+        sheet.style.transform = `translateZ(${curl}px)
           rotateY(${-180*fraction}deg) skewY(${-3*curl}deg)`;
         sheet.style.setProperty("--curl", String(curl));
         sheet.style.zIndex = String(curl > .001 ? last + 2 : fraction === 1 ? index + 1 : last + 1 - index);
@@ -280,7 +295,7 @@ export default function ProjectsSection() {
           <div className={styles.volume} data-closed={!step} data-last={step === last && pages.length % 2 === 1}>
             {Array.from({ length: last + 1 }, (_, i) => (
                 <div key={i} className={styles.leaf} data-sheet={i}
-                  style={{ zIndex: i < step ? i + 1 : last + 1 - i }}>
+                >
                   {[2 * i, 2 * i + 1].map(number => number <= pages.length &&
                     <div key={number} className={number % 2 ? styles.back : styles.front}
                       inert={number !== first && !(first && number === first + 1)}>

@@ -35,7 +35,8 @@
   inset: 0;
   container-type: inline-size;
   backface-visibility: hidden;
-  box-shadow: 0 2px #e4ccbb, 0 4px #fff2de, 0 10px 28px #ffdfca0c;
+  overflow: hidden;
+  border-radius: 2px clamp(9px, 1vw, 15px) clamp(9px, 1vw, 15px) 2px;
 }
 .back { transform: rotateY(180deg); }
 .front::after, .back::after {
@@ -138,10 +139,23 @@
     aspect-ratio: 16 / 11;
     transform: translateX(var(--shift, -25%));
   }
-  .front, .back {
-    box-shadow: 0 1px #ecd9ce, 0 8px 26px #16050b22;
-    border-radius: 0 calc(5% * var(--curl, 0)) 0 0;
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--glow-inset, 25%);
+    pointer-events: none;
+    border-radius: clamp(9px, 1vw, 15px);
+    box-shadow: 0 0 14px rgb(239 213 174 / 25%),
+                0 0 40px rgb(239 213 174 / 21%);
   }
+  .stage[data-flat=true] {
+    transform: none;
+    perspective: none;
+  }
+  .stage[data-flat=true] .volume[data-last=false] { transform: none; }
+  .back { border-radius: clamp(9px, 1vw, 15px) 2px 2px clamp(9px, 1vw, 15px); }
+  .volume[data-closed=true] .front,
+  .volume[data-last=true] .back { border-radius: clamp(9px, 1vw, 15px); }
   .front::after, .back::after {
     background: linear-gradient(90deg, #35101729, transparent 8%, #fff8ea19 43%, transparent 75%, #3510170c),
       linear-gradient(105deg, transparent 25%, rgb(255 248 229 / calc(.28 * var(--curl, 0))) 61%, rgb(47 12 26 / calc(.26 * var(--curl, 0))));

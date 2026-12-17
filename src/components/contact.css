@@ -1,4 +1,5 @@
 footer#contact {
+  font: 400 16px/1.5 "DM Sans", sans-serif;
   display: grid;
   grid-template-columns: 51% 49%;
   padding: 2.8vw 5vw 0.6vw;
@@ -20,26 +21,31 @@ footer#contact {
   z-index: 1;
 }
 #contact .contact-label {
-  font-size: clamp(12px, 1.25vw, 22px);
+  font-size: 12px;
+  font-weight: 600;
+  color: #edc6ce;
   text-transform: uppercase;
-  letter-spacing: 0.45em;
+  letter-spacing: 0.19em;
 }
 #contact h2 {
-  margin: 1.2vw 0 0.8vw;
+  margin: 16px 0 18px;
   font:
-    400 4.65vw/1.08 "Bodoni Moda",
+    500 4.46vw/1.13 "Playfair Display",
     serif;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   color: inherit;
   text-transform: none;
 }
+#contact em {
+  font-size: 1.03em;
+  line-height: 1;
+}
 #contact p {
-  font:
-    500 clamp(15px, 1.6vw, 30px)/1.4 Manrope,
-    sans-serif;
+  font-size: 18px;
+  color: #f6dfe5;
 }
 #contact form {
-  margin-top: 1.5vw;
+  margin-top: 28px;
   width: 93%;
 }
 #contact fieldset {
@@ -53,17 +59,15 @@ footer#contact {
 #contact fieldset > * {
   width: 100%;
   min-width: 0;
-  font:
-    500 max(16px, 1.2vw)/1.4 Manrope,
-    sans-serif;
-  border: 1px solid #ffffffb0;
+  font: inherit;
+  border: 1px solid #ffffff60;
   border-radius: 12px;
-  padding: max(12px, 0.8vw) 1.25em;
+  padding: 12px 18px;
   color: white;
   background: #18090e66;
 }
 #contact ::placeholder {
-  color: #fff;
+  color: #efdde2;
   opacity: 0.9;
 }
 #contact textarea {
@@ -73,14 +77,19 @@ footer#contact {
   background: white;
   color: #130309;
   border-radius: 0;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 600 14px "DM Sans", sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.22em;
-  padding-block: 1.2em;
+  letter-spacing: 0.08em;
+  padding: 18px 0;
 }
 #contact button svg {
-  vertical-align: middle;
-  display: inline-block;
+  margin: 0;
+  width: 15px;
+  height: 15px;
 }
 #contact button:hover {
   background: #ffe8ed;
@@ -124,10 +133,9 @@ footer#contact {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin: 0.5vw auto;
-  font:
-    500 clamp(14px, 1.55vw, 28px)/1.5 Manrope,
-    sans-serif;
+  margin: 0 auto 16px;
+  font: inherit;
+  color: #eddee3;
 }
 #contact address a {
   display: flex;
@@ -147,9 +155,13 @@ footer#contact {
   text-align: center;
   text-transform: uppercase;
   font:
-    400 7.65vw/1.2 "Bodoni Moda",
+    500 clamp(24px, 3.23vw, 56px)/1.4 "Playfair Display",
     serif;
-  letter-spacing: -0.045em;
+  letter-spacing: 0.085em;
+  word-spacing: 0.2em;
+  color: #dec6cd;
+  border-top: 1px solid #ffffff30;
+  padding: 20px 0 10px;
 }
 @media (max-width: 800px) {
   footer#contact {
@@ -171,7 +183,7 @@ footer#contact {
   #contact img {
     top: 0;
   }
-  #contact .contact-signature { font-size: 7.1vw; }
+  #contact .contact-signature { font-size: 6.3vw; }
   #contact address {
     flex-direction: column;
     align-items: flex-start;

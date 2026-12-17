@@ -8,10 +8,9 @@ footer#contact {
   background:
     radial-gradient(
       ellipse 70% 47% at 40% 41%,
-      #a4002b 5%,
-      #980028 20%,
-      #570017 45%,
-      #160006 74%,\n      #090205 90%,
+       #a4002b,
+      #570018 43%,
+      #160007 78%,
       transparent
     ),
     #050304;

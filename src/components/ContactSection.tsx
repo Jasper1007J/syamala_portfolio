@@ -118,7 +118,7 @@ export default function ContactSection() {
         <Image
           width={941}
           height={1672}
-          src="/images/06-Syamala-Red-Smile.webp"
+          src="/images/06-Syamala-Red-Smile.svg"
           alt="Syamala Tunuguntla smiling"
         />
       </div>

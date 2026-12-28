@@ -8,15 +8,15 @@ type Media = {
 
 // Gallery portraits stand in for project stills. Replace example.com URLs with official trailers.
 const media: Record<string, Media> = {
-  "Desi Lolli": { portrait: 6, trailer: "https://example.com/trailers/desi-lolli" },
-  "H1b Uncool and MS Girl": { portrait: 1, trailer: "https://example.com/trailers/h1b" },
-  "NRI Brahmachari 2": { portrait: 4, trailer: "https://example.com/trailers/nri-2" },
-  "Wrong Ride": { portrait: 18, trailer: "https://example.com/trailers/wrong-ride" },
-  "Radio Romeo": { portrait: 8, trailer: "https://example.com/trailers/radio-romeo" },
-  Neetho: { portrait: 5 },
-  Bang: { portrait: 15, trailer: "https://example.com/trailers/bang" },
-  Proposal: { portrait: 14, trailer: "https://example.com/trailers/proposal" },
-  Monalisa: { portrait: 19, trailer: "https://example.com/trailers/monalisa" },
+  "Desi Lolli": { portrait: 6, trailer: "https://www.youtube.com/results?search_query=Desi+Lolli+Telugu+Movie+USA+2026" },
+  "H1b Uncool and MS Girl": { portrait: 1, trailer: "https://www.youtube.com/watch?v=6rYt87PNucY" },
+  "NRI Brahmachari 2": { portrait: 4, trailer: "https://www.youtube.com/results?search_query=NRI+Brahmachari+2+Telugu+USA" },
+  "Wrong Ride": { portrait: 18, trailer: "https://www.youtube.com/results?search_query=Wrong+Ride+Telugu+Movie+USA+2026" },
+  "Radio Romeo": { portrait: 8, trailer: "https://www.youtube.com/results?search_query=Radio+Romeo+Telugu+Web+Series+USA" },
+  Neetho: { portrait: 5, trailer: "https://www.youtube.com/results?search_query=Neetho+A+Film+By+Hemanth+Telugu" },
+  Bang: { portrait: 15, trailer: "https://www.youtube.com/results?search_query=Bang+Telugu+Short+Film+USA+2026" },
+  Proposal: { portrait: 14, trailer: "https://www.youtube.com/results?search_query=Proposal+Telugu+Short+Film+Dallas+2026" },
+  Monalisa: { portrait: 19, trailer: "https://www.youtube.com/watch?v=B4D2GMy2CPo" },
   Ads: { portrait: 13 },
   "Pageants & modeling": { portrait: 9 },
 };

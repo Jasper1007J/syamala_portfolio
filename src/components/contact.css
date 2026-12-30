@@ -1,5 +1,5 @@
 footer#contact {
-  font: 400 16px/1.5 "DM Sans", sans-serif;
+  font: 500 16px/1.5 "Barlow Condensed", sans-serif;
   display: grid;
   grid-template-columns: 51% 49%;
   padding: 2.8vw 5vw 0.6vw;
@@ -29,16 +29,17 @@ footer#contact {
 }
 #contact h2 {
   margin: 16px 0 18px;
-  font:
-    500 4.46vw/1.13 "Playfair Display",
-    serif;
-  letter-spacing: normal;
+  font: inherit;
+  font-weight: 600;
+  font-size: 4.8vw;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   color: inherit;
-  text-transform: none;
+  text-transform: uppercase;
 }
 #contact em {
-  font-size: 1.03em;
-  line-height: 1;
+  font: inherit;
+  color: #ffcad4;
 }
 #contact p {
   font-size: 18px;
@@ -81,7 +82,10 @@ footer#contact {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font: 600 14px "DM Sans", sans-serif;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 18px 0;
@@ -154,10 +158,11 @@ footer#contact {
   grid-column: 1/-1;
   text-align: center;
   text-transform: uppercase;
-  font:
-    500 clamp(24px, 3.23vw, 56px)/1.4 "Playfair Display",
-    serif;
-  letter-spacing: 0.085em;
+  font: inherit;
+  font-size: 4.3vw;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
   word-spacing: 0.2em;
   color: #dec6cd;
   border-top: 1px solid #ffffff30;

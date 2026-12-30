@@ -38,7 +38,7 @@ section#gallery {
   width: 100%;
   aspect-ratio: 648 / 400;
   overflow: clip;
-  max-width: 166svh;
+  max-height: 100svh;
   margin: auto;
 }
 .gallery-caption {
@@ -69,8 +69,8 @@ section#gallery {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 12.5%;
-  height: 13.5%;
+  width: 15%;
+  height: 17%;
   border-radius: 1.6cqw;
   touch-action: pan-y;
 }
@@ -78,7 +78,7 @@ section#gallery {
   height: 27%;
 }
 .floating-photo:is(:nth-child(4),:nth-child(17)) {
-  height: 30%;
+  height: 28%;
 }
 .floating-photo img {
   border-radius: inherit;

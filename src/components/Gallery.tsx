@@ -6,18 +6,14 @@ import { gallery, photos, two } from "../data/portfolio";
 const { sequence, focus } = gallery;
 const wrap = (step: number) => (step + sequence.length) % sequence.length;
 
-// Card centres on the reference's 648 × 400 canvas. Negative depth
-// places a card on the far side of the rotating ellipsoid.
-const anchors = [
-  [136,147,1], [228,113,1], [311,97,1], [388,101,1], [518,156,1],
-  [506,171,1], [516,270,1], [363,327,1], [173,274,1], [124,206,1],
-  [325,207,1], [177,291,1], [477,235,-1], [348,303,-1], [306,237,-1],
-  [394,211,-1], [240,173,-1], [370,153,-1], [200,229,-1], [459,149,-1],
-  [264,286,-1], [315,124,-1], [423,278,-1],
-].map(([x,y,side]) => {
-  const u = (x - 324) / 225;
-  const v = (y - 200) / 135;
-  return [u, v, side * Math.sqrt(Math.max(0, 1 - u*u - v*v))];
+// A Fibonacci sphere gives each portrait an equal share of the surface,
+// including the far side that rotates into view.
+const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+const anchors = sequence.map((_, i) => {
+  const y = (2 * i + 1) / sequence.length - 1;
+  const radius = Math.sqrt(1 - y * y);
+  const angle = i * goldenAngle;
+  return [radius * Math.cos(angle), y, radius * Math.sin(angle)];
 });
 
 function project(stage: HTMLElement, yaw: number, pitch: number) {
@@ -28,10 +24,14 @@ function project(stage: HTMLElement, yaw: number, pitch: number) {
     const depth = z*cos - x*sin;
     const vertical = y*level - depth*tilt;
     const front = depth*level + y*tilt;
+    // Spread the diagonals toward the corners and pull distant cards
+    // inward so they fill the spaces between foreground portraits.
+    const spread = 1 + .65 * horizontal * horizontal * vertical * vertical
+      + .2 * Math.min(0, front);
     const style = (stage.children[i] as HTMLElement).style;
-    style.transform = `translate3d(${horizontal*34.7}cqw, ${vertical*33.75}cqh, 0)`;
+    style.transform = `translate3d(${horizontal * spread * 40}cqw, ${vertical * spread * 35}cqh, 0)`;
     style.zIndex = String(110 + Math.round(front*100));
-    style.opacity = String(Math.min(1, Math.max(.09, .63 + front)));
+    style.opacity = String(Math.min(1, Math.max(.32, .75 + front * .65)));
     style.filter = front < -.25 ? "blur(1.5px)" : "none";
   });
 }

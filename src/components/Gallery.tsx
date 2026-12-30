@@ -68,53 +68,49 @@ export default function Gallery() {
   const wall = useRef<HTMLDivElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const [motionEnabled, setMotionEnabled] = useState(false);
   const [viewing, setViewing] = useState(false);
   const selected = sequence[step];
-  const orbit = useRef({ yaw: 0, pitch: 0, targetX: 0, targetY: 0 });
+  const orbit = useRef({ yaw: 0, pitch: 0 });
   const cards = useRef<HTMLDivElement>(null);
   const origin = useRef<DOMRect | null>(null);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setPlaying(!motion.matches);
+    const sync = () => setMotionEnabled(!motion.matches);
     sync();
     motion.addEventListener("change", sync);
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.intersectionRatio >= 0.35),
-      { threshold: [0, 0.35] },
-    );
-    observer.observe(wall.current!);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", sync);
-    };
+    return () => motion.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
     const layer = cards.current!;
+    const stage = wall.current!;
     const pose = orbit.current;
     project(layer, pose.yaw, pose.pitch);
-    if (!playing || !visible || viewing || grid) return;
-    let frame: number;
-    let last = performance.now();
-    function animate(now: number) {
-      const dt = Math.min(.05, (now - last) / 1000);
-      last = now;
-      pose.targetX -= dt * .58;
-      const ease = 1 - Math.exp(-5 * dt);
-      pose.yaw += (pose.targetX - pose.yaw) * ease;
-      pose.pitch += (pose.targetY - pose.pitch) * ease;
-      project(layer, pose.yaw, pose.pitch);
-      frame = requestAnimationFrame(animate);
+    if (!motionEnabled || viewing || grid) return;
+
+    // Batch mouse events into one render per frame. No idle animation loop.
+    let frame: number | null = null;
+    function followMouse(event: PointerEvent) {
+      if (event.pointerType !== "mouse" || event.buttons) return;
+      if (!event.movementX && !event.movementY) return;
+      pose.yaw += event.movementX * .004;
+      pose.pitch = Math.max(-1, Math.min(1, pose.pitch - event.movementY * .004));
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        project(layer, pose.yaw, pose.pitch);
+        frame = null;
+      });
     }
-    frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, visible, viewing, grid]);
+    stage.addEventListener("pointermove", followMouse);
+    return () => {
+      stage.removeEventListener("pointermove", followMouse);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [motionEnabled, viewing, grid]);
 
   function move(direction: number) {
-    setPlaying(false);
     if (viewing) setStep((n) => wrap(n + direction));
     else if (!grid) openPortrait(wrap(step + direction));
   }
@@ -151,10 +147,7 @@ export default function Gallery() {
         <div className="gallery-tools">
           <button
             aria-label={grid ? "Show floating portraits" : "Show still grid"}
-            onClick={() => {
-              setGrid(!grid);
-              setPlaying(false);
-            }}
+            onClick={() => setGrid(!grid)}
           >
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path
@@ -167,9 +160,9 @@ export default function Gallery() {
             </svg>
           </button>
           {!grid && (
-            <button aria-label={playing ? "Pause motion" : "Play motion"}
-              onClick={() => setPlaying(!playing)}>
-              {playing ? "Pause" : "Play"}
+            <button aria-label={motionEnabled ? "Disable mouse motion" : "Enable mouse motion"}
+              onClick={() => setMotionEnabled(!motionEnabled)}>
+              {motionEnabled ? "Motion on" : "Motion off"}
             </button>
           )}
         </div>
@@ -199,15 +192,6 @@ export default function Gallery() {
         hidden={grid}
         className="mosaic"
         ref={wall}
-        onFocus={(event) => {
-          if (event.target.matches(":focus-visible")) setPlaying(false);
-        }}
-        onPointerMove={(e) => {
-          if (e.pointerType !== "mouse" || !playing) return;
-          const pose = orbit.current;
-          pose.targetX += e.movementX * .006;
-          pose.targetY = Math.max(-1, Math.min(1, pose.targetY - e.movementY * .006));
-        }}
       >
         <div className="gallery-caption">
           Life in<br />Frames

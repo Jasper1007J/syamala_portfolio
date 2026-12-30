@@ -950,7 +950,6 @@ dl {
 }
 .gallery-tools button:hover,
 #gallery .gallery-tools button[aria-label="Pause slideshow"],
-.tile:hover .expand,
 dialog button {
   background: var(--hero-wine);
   border-color: var(--hero-wine);
@@ -960,13 +959,8 @@ dialog button:hover {
   background: #922541;
   color: white;
 }
-.tile,
 .stills button {
   background: var(--hero-rose);
-}
-.expand {
-  background: #70132be8;
-  color: #fffafa;
 }
 .stills span {
   color: #fffafa;

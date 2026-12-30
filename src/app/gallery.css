@@ -5,9 +5,7 @@ section#gallery {
   padding: 0 var(--pad) var(--pad);
 }
 .gallery-bar,
-.gallery-tools,
-.mosaic,
-.portrait-stack {
+.gallery-tools {
   display: flex;
 }
 .gallery-bar {
@@ -39,8 +37,7 @@ section#gallery {
 .gallery-tools span {
   margin-right: 1.5em;
 }
-.gallery-tools button,
-.expand {
+.gallery-tools button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -51,57 +48,64 @@ section#gallery {
     22px Arial,
     sans-serif;
 }
-.gallery-tools button:hover,
-.tile:hover .expand {
+.gallery-tools button:hover {
   background: #bd1028;
   border-color: #bd1028;
 }
 .mosaic {
-  height: min(54vw, calc(86svh - 90px));
-  min-height: 365px;
-  gap: var(--gutter);
-}
-.portrait-stack,
-.tile {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-  transition: flex-grow 1.12s cubic-bezier(0.72, 0, 0.19, 1);
-}
-.portrait-stack {
-  flex-direction: column;
-  gap: var(--gutter);
-}
-.tile {
   position: relative;
-  overflow: hidden;
-  border-radius: clamp(9px, 1.4vw, 26px);
-  background: #232329;
+  container-type: size;
+  isolation: isolate;
+  height: clamp(420px, 53vw, 78svh);
+  overflow: clip;
 }
-.tile img {
-  object-fit: cover;
-  pointer-events: none;
-}
-.tile:focus-visible {
-  outline-offset: -4px;
-  outline-color: white;
-}
-.expand {
+.gallery-caption {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  background: #09090b99;
-  border-color: #ffffff80;
-  animation: show-control 0.25s 0.9s both;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  margin: 0;
+  font: 500 6.6cqw/.98 var(--serif);
+  letter-spacing: -.045em;
+  z-index: 5;
+  pointer-events: none;
+  text-shadow: 0 0 .25em var(--hero-blush);
 }
-.expand svg {
-  width: 20px;
-  height: 20px;
+.floating-photo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 14%;
+  height: 28%;
+  transition: transform 1.4s cubic-bezier(.45,0,.16,1);
 }
-@keyframes show-control {
-  from {
-    opacity: 0;
+.floating-photo img {
+  object-fit: cover;
+  border-radius: clamp(6px, 1cqw, 18px);
+  box-shadow: 0 8px 24px hsl(344 80% 18% / .14);
+  transition: scale .35s ease-out;
+}
+.floating-photo[aria-current] img {
+  scale: 1.17;
+}
+.floating-photo:is(:hover, :focus-visible) {
+  z-index: 6 !important;
+}
+.floating-photo:is(:hover, :focus-visible) img {
+  scale: 1.25;
+}
+#gallery dialog::backdrop {
+  background: hsl(344 60% 96% / .65);
+  backdrop-filter: blur(9px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floating-photo, #gallery dialog[open] img {
+    animation: reveal-portrait .45s ease-out;
   }
+}
+@keyframes reveal-portrait {
+  from { opacity: 0; scale: .85; }
 }
 @media (max-width: 900px) {
   .mosaic {
@@ -134,25 +138,16 @@ section#gallery {
     height: min(136vw, 72svh);
     min-height: 330px;
   }
-  .portrait-stack[data-active="true"] {
-    flex-grow: 4.8 !important;
+  .floating-photo {
+    width: 17%;
+    height: 19%;
   }
-  .tile {
-    border-radius: 8px;
-  }
-  .expand {
-    width: 34px;
-    height: 34px;
-    right: 6px;
-    bottom: 6px;
+  .gallery-caption {
+    font-size: 9cqw;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .expand {
-    animation: none;
-  }
-  .tile,
-  .portrait-stack {
+  .floating-photo, .floating-photo img {
     transition: none;
   }
 }

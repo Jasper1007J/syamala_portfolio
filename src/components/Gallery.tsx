@@ -3,8 +3,14 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { gallery, photos, two } from "../data/portfolio";
 
-const { sequence, columns, focus, interval } = gallery;
+const { sequence, focus, interval } = gallery;
 const wrap = (step: number) => (step + sequence.length) % sequence.length;
+
+// Clockwise offsets from the centre, in percentages of the stage.
+const positions = [
+  [35, -9], [39, 13], [25, 22], [14, 32], [-5, 29], [-23, 24],
+  [-36, 12], [-39, -9], [-26, -21], [-12, -31], [6, -28], [23, -23],
+];
 
 export default function Gallery() {
   const [grid, setGrid] = useState(false);
@@ -71,17 +77,21 @@ export default function Gallery() {
     setPlaying(false);
     setStep((n) => wrap(n + direction));
   }
-  function choose(id: number) {
+  function openPortrait(index: number) {
     setPlaying(false);
-    if (id === selected) {
-      setViewing(true);
-      modal.current?.showModal();
-    } else setStep(sequence.indexOf(id));
+    setStep(index);
+    setViewing(true);
+    modal.current?.showModal();
   }
   function arrows(event: React.KeyboardEvent) {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       move(event.key === "ArrowRight" ? 1 : -1);
+      if (wall.current?.contains(event.target as Node)) {
+        requestAnimationFrame(() => {
+          wall.current?.querySelector<HTMLButtonElement>("[aria-current]")?.focus({ preventScroll: true });
+        });
+      }
     }
   }
   return (
@@ -92,7 +102,7 @@ export default function Gallery() {
         </h2>
         <div className="gallery-tools">
           <button
-            aria-label={grid ? "Show moving mosaic" : "Show still grid"}
+            aria-label={grid ? "Show floating portraits" : "Show still grid"}
             onClick={() => {
               setGrid(!grid);
               setPlaying(false);
@@ -148,11 +158,7 @@ export default function Gallery() {
           {sequence.map((id, n) => (
             <button
               key={id}
-              onClick={() => {
-                setStep(n);
-                setViewing(true);
-                modal.current?.showModal();
-              }}
+              onClick={() => openPortrait(n)}
             >
               <Image
                 fill
@@ -176,70 +182,30 @@ export default function Gallery() {
           if (event.target.matches(":focus-visible")) setPlaying(false);
         }}
       >
-        {columns.map((group, c) => {
-          const active = group.includes(selected);
+        <p className="gallery-caption">Beyond<br /><em>the frame</em></p>
+        {positions.map(([x, y], slot) => {
+          const index = wrap(step + slot);
+          const id = sequence[index];
+          const photo = photos[id];
           return (
-            <div
-              className="portrait-stack"
-              key={c}
-              data-active={active}
+            <button
+              key={id}
+              className="floating-photo"
+              aria-label={"Open portrait of " + photo.alt}
+              aria-current={slot === 0 || undefined}
               style={{
-                flexGrow: active ? 6.6 : [0.93, 1.25, 1.18, 1.25, 0.93][c],
+                transform: `translate(${x}cqw, ${y}cqh)`,
+                zIndex: slot === 0 ? 4 : 1 + slot % 3,
               }}
+              onClick={() => openPortrait(index)}
             >
-              {group.map((id, row) => {
-                const photo = photos[id],
-                  large = id === selected;
-                const [x, y] = focus[id];
-                const weight = active
-                  ? large
-                    ? 9
-                    : 1
-                  : [1.35, 0.82, 1.15, 0.94, 1.12][(row + c + step) % 5];
-                return (
-                  <button
-                    key={id}
-                    className="tile"
-                    style={{ flexGrow: weight }}
-                    aria-current={large ? "true" : undefined}
-                    aria-label={
-                      (large ? "Open full portrait of " : "Feature ") +
-                      photo.alt
-                    }
-                    onClick={() => choose(id)}
-                  >
-                    <Image
-                      fill
-                      loading="lazy"
-                      src={photo.thumb}
-                      alt={photo.alt}
-                      style={{ objectPosition: x + "% " + y + "%" }}
-                    />
-                    {large && (
-                      <Image
-                        fill
-                        loading="lazy"
-                        alt=""
-                        src={photo.src}
-                        style={{ objectPosition: x + "% " + y + "%" }}
-                      />
-                    )}
-                    {large && (
-                      <span className="expand" aria-hidden="true">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6" />
-                        </svg>
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+              <Image
+                fill
+                src={photo.thumb}
+                alt={photo.alt}
+                style={{ objectPosition: focus[id].join("% ") + "%" }}
+              />
+            </button>
           );
         })}
       </div>

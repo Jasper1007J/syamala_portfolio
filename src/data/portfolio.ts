@@ -102,13 +102,6 @@ export const two = (n: number) => String(n).padStart(2, "0");
 // neighboring portraits, starting in the center of the mosaic.
 export const gallery = {
   title: "Gallery",
-  columns: [
-    [7, 14, 4, 13],
-    [10, 1, 17, 6, 21],
-    [19, 9, 3, 18, 22],
-    [15, 5, 0, 11, 16],
-    [2, 8, 20, 12],
-  ],
   sequence: [
     3, 9, 5, 0, 18, 6, 17, 1, 19, 10, 7, 14, 4, 13, 21, 22, 16, 11, 12, 20, 8,
     2, 15,

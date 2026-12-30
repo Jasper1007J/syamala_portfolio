@@ -3,8 +3,38 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { gallery, photos, two } from "../data/portfolio";
 
-const { sequence, columns, focus, interval } = gallery;
+const { sequence, focus } = gallery;
 const wrap = (step: number) => (step + sequence.length) % sequence.length;
+
+// A Fibonacci sphere gives each portrait an equal share of the surface,
+// including the far side that rotates into view.
+const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+const anchors = sequence.map((_, i) => {
+  const y = (2 * i + 1) / sequence.length - 1;
+  const radius = Math.sqrt(1 - y * y);
+  const angle = i * goldenAngle;
+  return [radius * Math.cos(angle), y, radius * Math.sin(angle)];
+});
+
+function project(stage: HTMLElement, yaw: number, pitch: number) {
+  const cos = Math.cos(yaw), sin = Math.sin(yaw);
+  const tilt = Math.sin(pitch), level = Math.cos(pitch);
+  anchors.forEach(([x,y,z], i) => {
+    const horizontal = x*cos + z*sin;
+    const depth = z*cos - x*sin;
+    const vertical = y*level - depth*tilt;
+    const front = depth*level + y*tilt;
+    // Spread the diagonals toward the corners and pull distant cards
+    // inward so they fill the spaces between foreground portraits.
+    const spread = 1 + .65 * horizontal * horizontal * vertical * vertical
+      + .2 * Math.min(0, front);
+    const style = (stage.children[i] as HTMLElement).style;
+    style.transform = `translate3d(${horizontal * spread * 40}cqw, ${vertical * spread * 35}cqh, 0)`;
+    style.zIndex = String(110 + Math.round(front*100));
+    style.opacity = String(Math.min(1, Math.max(.32, .75 + front * .65)));
+    style.filter = front < -.25 ? "blur(1.5px)" : "none";
+  });
+}
 
 export default function Gallery() {
   const [grid, setGrid] = useState(false);
@@ -38,46 +68,70 @@ export default function Gallery() {
   const wall = useRef<HTMLDivElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const [motionEnabled, setMotionEnabled] = useState(false);
   const [viewing, setViewing] = useState(false);
   const selected = sequence[step];
+  const orbit = useRef({ yaw: 0, pitch: 0 });
+  const cards = useRef<HTMLDivElement>(null);
+  const origin = useRef<DOMRect | null>(null);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setPlaying(!motion.matches);
+    const sync = () => setMotionEnabled(!motion.matches);
     sync();
     motion.addEventListener("change", sync);
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.intersectionRatio >= 0.35),
-      { threshold: [0, 0.35] },
-    );
-    observer.observe(wall.current!);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", sync);
-    };
+    return () => motion.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
-    if (!playing || !visible || viewing) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setStep((n) => wrap(n + 1));
-    }, interval);
-    return () => clearInterval(timer);
-  }, [playing, visible, viewing]);
+    const layer = cards.current!;
+    const stage = wall.current!;
+    const pose = orbit.current;
+    project(layer, pose.yaw, pose.pitch);
+    if (!motionEnabled || viewing || grid) return;
+
+    // Batch mouse events into one render per frame. No idle animation loop.
+    let frame: number | null = null;
+    function followMouse(event: PointerEvent) {
+      if (event.pointerType !== "mouse" || event.buttons) return;
+      if (!event.movementX && !event.movementY) return;
+      pose.yaw += event.movementX * .004;
+      pose.pitch = Math.max(-1, Math.min(1, pose.pitch - event.movementY * .004));
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        project(layer, pose.yaw, pose.pitch);
+        frame = null;
+      });
+    }
+    stage.addEventListener("pointermove", followMouse);
+    return () => {
+      stage.removeEventListener("pointermove", followMouse);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [motionEnabled, viewing, grid]);
 
   function move(direction: number) {
-    setPlaying(false);
-    setStep((n) => wrap(n + direction));
+    if (viewing) setStep((n) => wrap(n + direction));
+    else if (!grid) openPortrait(wrap(step + direction));
   }
-  function choose(id: number) {
-    setPlaying(false);
-    if (id === selected) {
-      setViewing(true);
-      modal.current?.showModal();
-    } else setStep(sequence.indexOf(id));
+  function openPortrait(index: number, source?: HTMLElement) {
+    origin.current = source?.getBoundingClientRect() ?? null;
+    setStep(index);
+    setViewing(true);
+    modal.current?.showModal();
   }
+  useEffect(() => {
+    const image = modal.current?.querySelector("img");
+    const from = origin.current;
+    if (!viewing || !image || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = image.getBoundingClientRect();
+    const dx = from.x + from.width/2 - to.x - to.width/2;
+    const dy = from.y + from.height/2 - to.y - to.height/2;
+    image.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${from.width/to.width})` },
+      { transform: "none" },
+    ], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }, [viewing]);
   function arrows(event: React.KeyboardEvent) {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
@@ -88,15 +142,12 @@ export default function Gallery() {
     <section id="gallery" aria-labelledby="gallery-name" onKeyDown={arrows}>
       <div className="gallery-bar">
         <h2 id="gallery-name">
-          <small>03 /</small> {gallery.title}
+          {gallery.title}
         </h2>
         <div className="gallery-tools">
           <button
-            aria-label={grid ? "Show moving mosaic" : "Show still grid"}
-            onClick={() => {
-              setGrid(!grid);
-              setPlaying(false);
-            }}
+            aria-label={grid ? "Show floating portraits" : "Show still grid"}
+            onClick={() => setGrid(!grid)}
           >
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path
@@ -108,38 +159,11 @@ export default function Gallery() {
               />
             </svg>
           </button>
-          {grid ? (
-            <span>{sequence.length} portraits</span>
-          ) : (
-            <>
-              <span aria-live={playing ? "off" : "polite"}>
-                {two(step + 1)} / {sequence.length}
-              </span>
-              <button aria-label="Previous portrait" onClick={() => move(-1)}>
-                ←
-              </button>
-              <button
-                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                onClick={() => setPlaying(!playing)}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="17"
-                  height="17"
-                  aria-hidden="true"
-                  fill="currentColor"
-                >
-                  <path
-                    d={
-                      playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M6 3l14 9-14 9z"
-                    }
-                  />
-                </svg>
-              </button>
-              <button aria-label="Next portrait" onClick={() => move(1)}>
-                →
-              </button>
-            </>
+          {!grid && (
+            <button aria-label={motionEnabled ? "Disable mouse motion" : "Enable mouse motion"}
+              onClick={() => setMotionEnabled(!motionEnabled)}>
+              {motionEnabled ? "Motion on" : "Motion off"}
+            </button>
           )}
         </div>
       </div>
@@ -148,11 +172,7 @@ export default function Gallery() {
           {sequence.map((id, n) => (
             <button
               key={id}
-              onClick={() => {
-                setStep(n);
-                setViewing(true);
-                modal.current?.showModal();
-              }}
+              onClick={() => openPortrait(n)}
             >
               <Image
                 fill
@@ -172,76 +192,24 @@ export default function Gallery() {
         hidden={grid}
         className="mosaic"
         ref={wall}
-        onFocus={(event) => {
-          if (event.target.matches(":focus-visible")) setPlaying(false);
-        }}
       >
-        {columns.map((group, c) => {
-          const active = group.includes(selected);
-          return (
-            <div
-              className="portrait-stack"
-              key={c}
-              data-active={active}
-              style={{
-                flexGrow: active ? 6.6 : [0.93, 1.25, 1.18, 1.25, 0.93][c],
-              }}
+        <div className="gallery-caption">
+          Life in<br />Frames
+          <p>Field trips, workshops, and the in-between moments that keep us curious.</p>
+        </div>
+        <div ref={cards} className="orbit">
+          {sequence.map((id, index) => (
+            <button
+              key={id}
+              className="floating-photo"
+              aria-label={"Open portrait of " + photos[id].alt}
+              onClick={(event) => openPortrait(index, event.currentTarget)}
             >
-              {group.map((id, row) => {
-                const photo = photos[id],
-                  large = id === selected;
-                const [x, y] = focus[id];
-                const weight = active
-                  ? large
-                    ? 9
-                    : 1
-                  : [1.35, 0.82, 1.15, 0.94, 1.12][(row + c + step) % 5];
-                return (
-                  <button
-                    key={id}
-                    className="tile"
-                    style={{ flexGrow: weight }}
-                    aria-current={large ? "true" : undefined}
-                    aria-label={
-                      (large ? "Open full portrait of " : "Feature ") +
-                      photo.alt
-                    }
-                    onClick={() => choose(id)}
-                  >
-                    <Image
-                      fill
-                      loading="lazy"
-                      src={photo.thumb}
-                      alt={photo.alt}
-                      style={{ objectPosition: x + "% " + y + "%" }}
-                    />
-                    {large && (
-                      <Image
-                        fill
-                        loading="lazy"
-                        alt=""
-                        src={photo.src}
-                        style={{ objectPosition: x + "% " + y + "%" }}
-                      />
-                    )}
-                    {large && (
-                      <span className="expand" aria-hidden="true">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6" />
-                        </svg>
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })}
+              <Image fill src={photos[id].thumb} alt={photos[id].alt}
+                style={{ objectPosition: focus[id].join("% ") + "%" }} />
+            </button>
+          ))}
+        </div>
       </div>
       <dialog
         ref={modal}
@@ -272,7 +240,7 @@ export default function Gallery() {
           <button aria-label="Previous image" onClick={() => move(-1)}>
             ←
           </button>
-          <span aria-live="polite">
+          <span className="portrait-position" aria-live="polite">
             {two(step + 1)} / {sequence.length}
           </span>
           <button aria-label="Next image" onClick={() => move(1)}>

@@ -98,8 +98,6 @@ export const links = ["About", "Projects", "Gallery", "Contact"];
 export const instagram = "https://www.instagram.com/" + profile.instagram + "/";
 export const two = (n: number) => String(n).padStart(2, "0");
 
-// Each column lists album IDs from top to bottom. The sequence follows
-// neighboring portraits, starting in the center of the mosaic.
 export const gallery = {
   title: "Gallery",
   sequence: [
@@ -132,5 +130,4 @@ export const gallery = {
     [45, 19],
     [51, 24],
   ],
-  interval: 2000,
 };

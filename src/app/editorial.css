@@ -362,10 +362,6 @@ dialog[open] img {
     translate: 0 10px;
   }
 }
-section#gallery {
-  background: var(--ink);
-  color: var(--paper);
-}
 .gallery-bar small,
 .gallery-tools span {
   color: var(--gold);
@@ -889,10 +885,6 @@ summary:hover {
 #projects {
   background: linear-gradient(var(--blush-mid), hsl(344 57% 91.5%) 25%, hsl(344 53% 88.5%) 75%, var(--blush-deep));
   padding:0;
-}
-section#gallery {
-  background: linear-gradient(var(--blush-deep), hsl(344 53% 89%) 25%, hsl(344 59% 94%) 75%, var(--hero-blush));
-  color: var(--hero-wine);
 }
 #contact {
   background: radial-gradient(

@@ -210,7 +210,7 @@ export default function Gallery() {
         }}
       >
         <div className="gallery-caption">
-          Beyond<br />the work
+          Life in<br />Frames
           <p>Field trips, workshops, and the in-between moments that keep us curious.</p>
         </div>
         <div ref={cards} className="orbit">

@@ -109,9 +109,13 @@ section#gallery {
   margin: auto;
   border-radius: 1vw;
 }
-#gallery dialog p {
-  margin: 0 0 6px;
-  font: 500 13px/1.25 Arial, sans-serif;
+.portrait-position {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 @media (max-width: 760px) {
   .mosaic {margin-top: 0}

@@ -243,7 +243,6 @@ export default function Gallery() {
         >
           ×
         </button>
-        {viewing && <p>{photos[selected].alt}</p>}
         {viewing && (
           <Image
             key={selected}
@@ -257,7 +256,7 @@ export default function Gallery() {
           <button aria-label="Previous image" onClick={() => move(-1)}>
             ←
           </button>
-          <span aria-live="polite">
+          <span className="portrait-position" aria-live="polite">
             {two(step + 1)} / {sequence.length}
           </span>
           <button aria-label="Next image" onClick={() => move(1)}>
